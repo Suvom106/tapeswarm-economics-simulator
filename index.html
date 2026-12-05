@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>TapeSwarm Economics Simulator</title>
+    <style>
+      :root {
+        --bg: #f3f1e8;
+        --surface: #fdfcf6;
+        --surface-2: #eceade;
+        --ink: #182219;
+        --ink-soft: #45524a;
+        --line: #d5d2c2;
+        --accent: #0d7a46;
+        --accent-ink: #ffffff;
+        --accent-soft: #dcefe2;
+        --amber: #a86e08;
+        --amber-soft: #f6e8c8;
+        --red: #bc3226;
+        --red-soft: #f7ddd8;
+        --blue: #1f5fa8;
+        --shadow: 0 1px 2px rgba(24, 34, 25, .06), 0 8px 24px rgba(24, 34, 25, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b100c;
+          --surface: #131a14;
+          --surface-2: #1b241c;
+          --ink: #e7eee7;
+          --ink-soft: #a3b3a6;
+          --line: #2b382c;
+          --accent: #3ecf8e;
+          --accent-ink: #06130c;
+          --accent-soft: #173526;
+          --amber: #e8a93d;
+          --amber-soft: #3a2c10;
+          --red: #ff7d6e;
+          --red-soft: #3d1d18;
+          --blue: #7db4f0;
+          --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      .mono { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace; }
+      .wrap { max-width: 920px; margin: 0 auto; padding: 0 20px 128px; }
+
+      /* ---------- lead ---------- */
+      .lead {
+        padding: 26px 0 4px;
+        background-image: radial-gradient(var(--line) 1px, transparent 1.4px);
+        background-size: 22px 22px;
+        background-position: 0 6px;
+      }
+      .lead h1 {
+        font-size: clamp(1.45rem, 4.2vw, 2rem);
+        line-height: 1.15;
+        letter-spacing: -0.015em;
+        margin: 0 0 10px;
+        max-width: 17em;
+      }
+      .lead h1 .q { color: var(--accent); }
+      .pitch {
+        font-size: 1rem; line-height: 1.45; color: var(--ink);
+        max-width: 42em; margin: 0 0 10px; font-weight: 500;
+      }
+      .pitch .tag { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-weight: 700; }
+      .lead p { max-width: 44em; color: var(--ink-soft); margin: 0 0 10px; font-size: .95rem; }
+      .lead p strong { color: var(--ink); }
+      blockquote.founder {
+        margin: 14px 0 6px;
+        padding: 12px 14px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        max-width: 44em;
+      }
+      blockquote.founder p { margin: 0; color: var(--ink); font-size: 1.02rem; }
+      blockquote.founder cite { display: block; margin-top: 8px; font-style: normal; font-size: .85rem; color: var(--ink-soft); }
+      .status-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 2px; }
+      .status-chip {
+        font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .74rem;
+        padding: 5px 9px; border-radius: 999px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+      }
+      .status-chip b { color: var(--ink); font-weight: 600; }
+
+      /* ---------- sections ---------- */
+      section { margin-top: 32px; }
+
+      /* ---------- anchor scrolling: offset matched to the sticky header height ---------- */
+      html { scroll-behavior: smooth; }
+      /* Bottom clearance matched to the fixed dock, so any element scrolled
+         into view (or focused) can rest fully above the dock, never under it. */
+      html { scroll-padding-bottom: 92px; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      section[id] { scroll-margin-top: 68px; }
+      .sec-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+      .sec-num { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--accent); font-weight: 700; font-size: .95rem; }
+      h2 { font-size: 1.28rem; letter-spacing: -0.01em; margin: 0; line-height: 1.2; }
+      h3 { font-size: 1rem; margin: 0 0 6px; }
+      .sec-sub { color: var(--ink-soft); max-width: 46em; margin: 4px 0 12px; }
+      p { margin: 0 0 12px; }
+      a { color: var(--blue); text-underline-offset: 2px; }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+      }
+
+      /* ---------- simulator layout ---------- */
+      .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+      @media (max-width: 760px) { .sim-grid { grid-template-columns: 1fr; } }
+      .panel { padding: 14px; }
+      .panel h3 { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 12px; }
+
+      .field { margin-bottom: 13px; }
+      .field:last-child { margin-bottom: 4px; }
+      .field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+      .field-head label { font-weight: 600; font-size: .9rem; }
+      .field-head .unit { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .75rem; color: var(--ink-soft); }
+      .field-inputs { display: flex; gap: 10px; align-items: center; }
+      .field-inputs input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); height: 2.25rem; }
+      .field-inputs input[type="number"] {
+        width: 104px; flex: none;
+        font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .95rem;
+        padding: 6px 9px;
+        background: var(--bg); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 8px;
+      }
+      .field select {
+        width: 100%;
+        font: inherit; font-size: .95rem;
+        padding: 7px 9px;
+        background: var(--bg); color: var(--ink);
+        border: 1px solid var(--line); border-radius: 8px;
+      }
+      .hint { font-size: .8rem; color: var(--ink-soft); margin: 4px 0 0; }
+      .hint b { color: var(--ink); }
+
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      .chip {
+        font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .76rem;
+        padding: 6px 10px; min-height: 2.25rem;
+        border-radius: 999px; border: 1px solid var(--line);
+        background: var(--surface-2); color: var(--ink); cursor: pointer;
+      }
+      .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+      .chip:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+      .fixed-fact {
+        display: flex; justify-content: space-between; gap: 12px; align-items: baseline; flex-wrap: wrap;
+        padding: 9px 0; border-top: 1px dashed var(--line);
+      }
+      .fixed-fact:first-of-type { border-top: none; padding-top: 2px; }
+      .fixed-fact .k { font-size: .92rem; }
+      .fixed-fact .v { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; text-align: right; white-space: nowrap; }
+      .fixed-fact .v small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .74rem; white-space: normal; }
+
+      /* results */
+      .verdict { padding: 14px; margin-bottom: 14px; }
+      .verdict .vlabel { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .76rem; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); }
+      .verdict .vbig { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(1.55rem, 5vw, 2.05rem); font-weight: 700; line-height: 1.1; margin: 5px 0 3px; }
+      .verdict .vsub { color: var(--ink-soft); font-size: .9rem; margin: 0; }
+      .pos { color: var(--accent); } .neg { color: var(--red); }
+
+      .range-rows { padding: 14px 14px 4px; margin-bottom: 14px; }
+      .rrow { margin-bottom: 13px; }
+      .rrow-head { display: flex; justify-content: space-between; gap: 10px; font-size: .9rem; margin-bottom: 6px; }
+      .rrow-head .rv { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; white-space: nowrap; }
+      .track { position: relative; height: 14px; background: var(--surface-2); border-radius: 7px; overflow: hidden; }
+      .track .zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: var(--ink-soft); opacity: .55; }
+      .track .bar { position: absolute; top: 2px; bottom: 2px; border-radius: 5px; }
+      .bar.pos { background: var(--accent); } .bar.neg { background: var(--red); }
+      .track-labels { display: flex; justify-content: space-between; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .7rem; color: var(--ink-soft); margin-top: 4px; }
+
+      .kv { padding: 4px 14px 10px; }
+      .kv .row { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-top: 1px dashed var(--line); font-size: .9rem; }
+      .kv .row:first-child { border-top: none; }
+      .kv .row .k { color: var(--ink-soft); }
+      .kv .row .v { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 600; text-align: right; }
+      .kv .row .v small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .74rem; }
+
+      .assumptions { margin-top: 12px; font-size: .84rem; color: var(--ink-soft); }
+      .assumptions summary { cursor: pointer; font-weight: 600; color: var(--ink); padding: 6px 0; }
+      .assumptions ul { margin: 6px 0 0; padding-left: 20px; }
+      .assumptions li { margin-bottom: 5px; }
+      .formula { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .8rem; background: var(--surface-2); border-radius: 6px; padding: 2px 6px; }
+
+      /* ---------- split bar ---------- */
+      .split-bar { display: flex; height: 40px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); margin: 10px 0 8px; }
+      .split-bar .seg { display: flex; align-items: center; justify-content: center; gap: 5px; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: .85rem; color: #fff; min-width: 0; overflow: hidden; white-space: nowrap; }
+      .split-bar .seg svg { width: 15px; height: 15px; flex: none; }
+      .seg-a { background: #0d7a46; } .seg-b { background: #1f5fa8; } .seg-c { background: #a86e08; }
+      @media (prefers-color-scheme: dark) { .seg-a { background: #1d9e5f; } .seg-b { background: #2f74c4; } .seg-c { background: #c07f14; } }
+      /* The 10% segment is only ~36px wide on a phone: icon + label cannot
+         both fit, so drop the icon there and let the label sit whole. */
+      @media (max-width: 640px) {
+        .split-bar .seg { gap: 4px; font-size: .8rem; }
+        .split-bar .seg-c svg { display: none; }
+      }
+      .split-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      @media (max-width: 640px) { .split-legend { grid-template-columns: 1fr; } }
+      .split-legend .item { padding: 10px 12px; }
+      .split-legend p { font-size: .88rem; color: var(--ink-soft); margin: 5px 0 0; }
+      .split-legend .amt { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 1.05rem; }
+      .warn-note {
+        margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+        background: var(--amber-soft); border: 1px solid var(--line); font-size: .92rem;
+      }
+      .warn-note b { color: var(--amber); }
+
+      /* ---------- stat grid ---------- */
+      .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      @media (max-width: 640px) { .stat-grid { grid-template-columns: repeat(2, 1fr); } }
+      .stat { padding: 10px 12px; }
+      .stat .n { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.22rem; font-weight: 700; line-height: 1.15; }
+      .stat .l { font-size: .83rem; color: var(--ink-soft); margin-top: 3px; }
+      .footnote { font-size: .84rem; color: var(--ink-soft); margin-top: 12px; }
+
+      /* ---------- chart ---------- */
+      .chart-card { padding: 12px 14px 6px; }
+      .chart-card svg { width: 100%; height: auto; display: block; }
+      .chart-caption { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .72rem; color: var(--ink-soft); text-align: center; margin: 4px 0 0; }
+      .chart-note { font-size: .84rem; color: var(--ink-soft); padding: 4px 0 10px; }
+
+      /* ---------- proposal ---------- */
+      .proposal { padding: 18px 18px 6px; }
+      @media (max-width: 640px) { .proposal { padding: 14px 12px 4px; } }
+      .proposal .p-title { font-size: 1.12rem; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
+      .proposal .p-sub { color: var(--ink-soft); margin: 0 0 14px; font-size: .92rem; }
+      .rule { display: flex; gap: 12px; padding: 10px 0; border-top: 1px dashed var(--line); }
+      .rule .rn { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; color: var(--accent); flex: none; width: 1.6em; }
+      .rule h3 { margin-bottom: 3px; }
+      .rule p { color: var(--ink-soft); font-size: .94rem; margin: 0; }
+      .rule p b, .rule p strong { color: var(--ink); }
+      .worked {
+        margin: 12px 0 16px; padding: 12px 14px; border-radius: 10px;
+        background: var(--accent-soft); border: 1px solid var(--line);
+      }
+      .worked h3 { margin-bottom: 6px; }
+      .worked p { font-size: .94rem; margin: 0 0 6px; }
+      .worked .big { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 1.25rem; }
+
+      /* ---------- open questions / sources ---------- */
+      .oq { padding: 4px 14px 8px; }
+      .oq li { margin-bottom: 8px; }
+      ul.tight { margin: 8px 0 12px; padding-left: 20px; }
+      ul.tight li { margin-bottom: 8px; }
+      .src-list { font-size: .92rem; }
+      .src-list li { margin-bottom: 7px; }
+      .danger-note {
+        padding: 10px 12px; border-radius: 10px; margin-top: 12px;
+        background: var(--red-soft); border: 1px solid var(--line); font-size: .92rem;
+      }
+      .danger-note b { color: var(--red); }
+      .checks { padding: 12px 14px 6px; margin-top: 12px; }
+      .checks h3 { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .82rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 10px; }
+      .check { display: flex; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--line); font-size: .93rem; }
+      .check:first-of-type { border-top: none; }
+      .check .mark { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; flex: none; }
+      .check .ok { color: var(--accent); } .check .bad { color: var(--red); }
+      .prov-note {
+        padding: 10px 12px; border-radius: 10px; margin-bottom: 14px;
+        background: var(--amber-soft); border: 1px solid var(--line); font-size: .92rem; max-width: 60em;
+      }
+      .prov-note b { color: var(--amber); }
+      footer { margin-top: 36px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .83rem; }
+
+      /* ---------- site header ---------- */
+      .site-head {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--bg); border-bottom: 1px solid var(--line);
+      }
+      .site-head .inner {
+        max-width: 920px; margin: 0 auto; padding: 8px 20px;
+        display: flex; align-items: center; gap: 6px 20px;
+      }
+      .brand-block { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+      .brand {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-weight: 700; font-size: .95rem; line-height: 1.25; color: var(--ink); text-decoration: none;
+        white-space: nowrap;
+      }
+      .brand span { color: var(--accent); }
+      .tagline { color: var(--ink-soft); font-size: .78rem; line-height: 1.3; white-space: nowrap; }
+
+      /* ---------- inline field icons ---------- */
+      .fi { width: 15px; height: 15px; flex: none; vertical-align: -3px; margin-right: 6px; color: var(--accent); }
+      .fi-c { width: 14px; height: 14px; flex: none; vertical-align: -2px; margin-right: 6px; }
+
+      /* ---------- bottom dock navigation ---------- */
+      .dock {
+        position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%);
+        z-index: 30; display: flex; gap: 2px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; box-shadow: 0 8px 30px rgba(0, 0, 0, .20);
+        padding: 5px;
+      }
+      .dock a {
+        display: flex; align-items: center; gap: 6px;
+        padding: 7px 10px; border-radius: 999px; min-height: 2.25rem;
+        color: var(--ink-soft); text-decoration: none;
+        font-size: .75rem; font-weight: 600; white-space: nowrap; line-height: 1;
+      }
+      .dock a svg { width: 17px; height: 17px; flex: none; }
+      .dock a:hover { color: var(--accent); }
+      .dock a.active { background: var(--accent); color: var(--accent-ink); }
+      .dock a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      .dock .dl-s { display: none; }
+      @media (max-width: 920px) {
+        html { scroll-padding-bottom: 84px; }
+        .dock {
+          left: 0; right: 0; bottom: 0; transform: none;
+          border-radius: 0; border-left: none; border-right: none; border-bottom: none;
+          padding: 4px 2px calc(4px + env(safe-area-inset-bottom, 0px));
+          justify-content: space-between; gap: 0;
+          box-shadow: 0 -4px 18px rgba(0, 0, 0, .12);
+        }
+        .dock a { flex-direction: column; gap: 3px; padding: 5px 1px; font-size: .58rem; flex: 1 1 0; border-radius: 8px; min-height: 0; }
+        .dock a svg { width: 19px; height: 19px; }
+        .dock .dl-f { display: none; }
+        .dock .dl-s { display: inline; }
+      }
+
+      /* ---------- how it works strip ---------- */
+      .how-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      @media (max-width: 640px) { .how-strip { grid-template-columns: 1fr; } }
+      .how-step { padding: 12px 14px; }
+      .how-step .hn { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; color: var(--accent); font-size: .9rem; }
+      .how-step h3 { margin: 5px 0 4px; }
+      .how-step p { font-size: .92rem; color: var(--ink-soft); margin: 0; }
+
+      /* ---------- FAQ ---------- */
+      .faq-item { padding: 2px 14px; margin-bottom: 8px; }
+      .faq-item summary { cursor: pointer; font-weight: 600; font-size: .95rem; padding: 10px 0; min-height: 2.5rem; }
+      .faq-item .faq-a { color: var(--ink-soft); font-size: .92rem; margin: 0; padding: 0 0 12px; }
+      .faq-item .faq-a b, .faq-item .faq-a strong { color: var(--ink); }
+
+      /* ---------- language toggle ---------- */
+      .lang-toggle { margin-left: auto; flex: none; display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+      .lang-toggle button { border: none; background: transparent; color: var(--ink-soft); font: inherit; font-size: .8rem; font-weight: 700; line-height: 1; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+      .lang-toggle button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+      .lang-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+      @media (max-width: 640px) {
+        .site-head .inner { padding: 8px 14px; gap: 6px 10px; }
+        .brand { font-size: .84rem; }
+        .tagline { font-size: .72rem; }
+        .lang-toggle button { padding: 6px 9px; font-size: .76rem; }
+      }
+
+      /* ---------- small-screen refinements ---------- */
+      .formula { overflow-wrap: anywhere; }
+      @media (max-width: 640px) {
+        .wrap { padding: 0 16px 118px; }
+        .lead { padding-top: 20px; }
+        section { margin-top: 28px; }
+        .panel { padding: 12px; }
+        .verdict { padding: 12px; }
+        .range-rows { padding: 12px 12px 4px; }
+        .kv { padding: 4px 12px 8px; }
+        .oq { padding: 4px 12px 8px; }
+        .checks { padding: 10px 12px 4px; }
+        .faq-item { padding: 2px 12px; }
+        .field-inputs input[type="range"] { height: 2.75rem; }
+        .field-inputs input[type="number"] { width: 96px; }
+        .chip { padding: 10px 14px; }
+        .rrow-head { flex-wrap: wrap; }
+        .kv .row { flex-wrap: wrap; }
+        .fixed-fact { flex-wrap: wrap; }
+        .fixed-fact .v { text-align: left; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= SITE HEADER ================= -->
+    <header class="site-head">
+      <div class="inner">
+        <div class="brand-block">
+          <a class="brand" href="#simulator">TapeSwarm <span>Economics Simulator</span></a>
+          <span class="tagline" data-i18n="tagline">See what it takes for a unit to win</span>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="langEn" aria-pressed="true">EN</button>
+          <button type="button" id="langZh" aria-pressed="false">中文</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <div class="lead">
+        <h1 data-i18n="heroH1">Running a TapeSwarm unit: <span class="q">what does it take to win?</span></h1>
+        <p class="pitch" data-i18n="heroPitch"><span class="tag">TapeSwarm Economics Simulator</span> — set a bounty, an API cost and a swarm size, and see the expected daily result, the break-even bounty and the jackpot upside for one compute unit. Open it and use it: no wallet, no sign-in, no setup.</p>
+        <div class="status-row">
+          <span class="status-chip" data-i18n="chipStatus">Status: <b>draft + closed test</b></span>
+          <span class="status-chip" data-i18n="chipClient">Public client: <b>none yet</b></span>
+          <span class="status-chip" data-i18n="chipRules">Economic rules: <b>undecided</b></span>
+          <span class="status-chip" data-i18n="chipResearch">Research current to: <b>Dec 5, 2026</b></span>
+        </div>
+        <p style="margin-top:14px;" data-i18n="heroIntro">This page answers in two parts: a <strong>simulator</strong> that runs the numbers for one unit under the draft's proposed rules, and a <strong>one-page proposal</strong> for the economic rules themselves — fixing the reward split at 50 / 40 / 10. The detail — the split, the Dec 3 test evidence, the price chart, and the sources — is below the calculator.</p>
+      </div>
+
+      <!-- ================= SIMULATOR ================= -->
+      <section id="simulator">
+        <div class="sec-head"><span class="sec-num">01</span><h2 data-i18n="simH2">The simulator</h2></div>
+        <p class="sec-sub" data-i18n="simSub">Set the numbers as you believe them, and the verdict updates live. Defaults are anchored to what is actually documented: the essay's 100 BEM worked-example bounty, the Dec 3 test's 500 units, the design's 10-trials/hour pace, published Claude Sonnet 5.5 pricing ($0.044 per trial at a 10,000-token assumption), and BEM's Dec 5 snapshot price of $6.50 — refreshed live on load when CoinGecko answers.</p>
+
+        <div class="prov-note" data-i18n="provNote"><b>Provisional defaults — read this first:</b> TapeSwarm's economics are undecided, so <b>no pre-filled number on this page is a verified rate</b>. Each default comes from the Dec 5, 2026 research pass and is labelled with its source in the hint under the field; anything that is an assumption says so. BEM and OKB prices are fetched live from CoinGecko when the page loads and fall back to the Dec 5 snapshot (BEM $6.50, OKB $73.50) if the fetch fails. Where the evidence is a range — Dec 3 throughput is one — the range is what gets printed, and the input is yours to set: the verdict follows your numbers, not ours.</div>
+
+        <div class="sim-grid">
+          <!-- inputs -->
+          <div class="card panel">
+            <h3><svg class="fi" style="color:var(--ink-soft)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><path d="M14 2v4M8 10v4M16 18v4"/></svg><span data-i18n="panelInputs">Your assumptions</span></h3>
+
+            <div class="field">
+              <div class="field-head"><label for="unitsYouNum"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg><span data-i18n="fUnitsYou">Units you run</span></label><span class="unit" data-i18n="fUnitsYouUnit">max 5 per computer</span></div>
+              <div class="field-inputs">
+                <input type="range" id="unitsYouRange" min="1" max="5" step="1" value="1" />
+                <input type="number" id="unitsYouNum" min="1" max="5" step="1" value="1" />
+              </div>
+              <p class="hint" data-i18n="fUnitsYouHint">The design caps one computer at <b>5 compute units</b>. Each unit needs its own 100 BEM stake.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="bountyNum"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span data-i18n="fBounty">Bounty size</span></label><span class="unit" data-i18n="fBountyUnit">BEM per problem</span></div>
+              <div class="field-inputs">
+                <input type="range" id="bountyRange" min="10" max="10000" step="10" value="100" />
+                <input type="number" id="bountyNum" min="1" max="1000000" step="10" value="100" />
+              </div>
+              <p class="hint" data-i18n="fBountyHint">One problem at a time; the publisher escrows one bounty and <b>cannot withdraw it</b>. The essay's worked example uses <b>100 BEM</b>. No real bounty has been published yet.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="unitsNum"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="fUnits">Competing units in the swarm</span></label><span class="unit" data-i18n="fUnitsUnit">units</span></div>
+              <div class="field-inputs">
+                <input type="range" id="unitsRange" min="10" max="10000" step="10" value="500" />
+                <input type="number" id="unitsNum" min="1" max="1000000" step="10" value="500" />
+              </div>
+              <div class="chips" role="group" data-i18n-aria="ariaSwarmPresets" aria-label="Swarm size presets">
+                <button type="button" class="chip" data-units="100" data-i18n="chipUnits100">100 · scale after scale-back</button>
+                <button type="button" class="chip" data-units="500" aria-pressed="true" data-i18n="chipUnits500">500 · Dec 3 test</button>
+                <button type="button" class="chip" data-units="10000" data-i18n="chipUnits10000">10,000 · essay's vision</button>
+              </div>
+              <p class="hint" data-i18n="fUnitsHint">The Dec 3 test ran <b>500 units</b> — all on the founder's own 20+ rented servers — then scaled back to <b>100</b> because of cost.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="trialsNum"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span data-i18n="fTrials">Submissions per hour, per unit</span></label><span class="unit" data-i18n="fTrialsUnit">trials / hr</span></div>
+              <div class="field-inputs">
+                <input type="range" id="trialsRange" min="0.2" max="20" step="0.1" value="10" />
+                <input type="number" id="trialsNum" min="0.1" max="100" step="0.1" value="10" />
+              </div>
+              <div class="chips" role="group" data-i18n-aria="ariaTrialsPresets" aria-label="Throughput presets">
+                <button type="button" class="chip" data-trials="10" aria-pressed="true" data-i18n="chipTrials10">10 / hr · design (essay)</button>
+                <button type="button" class="chip" data-trials="3.4" data-i18n="chipTrials34">3.4 / hr · observed range, low end</button>
+                <button type="button" class="chip" data-trials="6.8" data-i18n="chipTrials68">6.8 / hr · observed range, high end</button>
+              </div>
+              <p class="hint" data-i18n="fTrialsHint">Design (essay): one full trial every <b>~6 minutes</b> = 10/hr. Observed on Dec 3: 40,603 claims from 500 units, but the recap never pins down an exact test window, so the observed rate is a <b>range — 3.4 to 6.8 per unit per hour</b> (24h vs 12h window) — never a single “actual” figure. Of those claims, <b>35.2%</b> ended verified-correct (14,275 of 40,603).</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="modelSel"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/></svg><span data-i18n="fModel">AI model</span></label><span class="unit" data-i18n="fModelUnit">cost per trial @ 10k tokens</span></div>
+              <select id="modelSel">
+                <option value="0.0029">DeepSeek Flash — $0.0029</option>
+                <option value="0.0022">Claude Haiku 5.5 — $0.0022</option>
+                <option value="0.011">DeepSeek V4 Pro — $0.011</option>
+                <option value="0.013">Kimi K2.5 — $0.013</option>
+                <option value="0.019">Kimi K2.6 — $0.019</option>
+                <option value="0.044" selected>Claude Sonnet 5.5 — $0.044</option>
+                <option value="0.044">Kimi K3.1 Pro — $0.044</option>
+                <option value="0.066">Kimi K3 — $0.066</option>
+                <option value="0.088">Claude Opus 5.5 — $0.088</option>
+                <option value="0.110">Claude Opus 5 — $0.110</option>
+              </select>
+              <p class="hint" data-i18n="fModelHint">Published per-trial prices at <b>10,000 tokens per trial</b>, compiled in the Dec 5, 2026 research pass. You pay your own API key (the draft names Claude, DeepSeek, Kimi; also GPT, Gemini, any OpenAI-compatible API).</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="tokensNum"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></svg><span data-i18n="fTokens">Token budget per trial</span></label><span class="unit" data-i18n="fTokensUnit">tokens — assumption</span></div>
+              <div class="field-inputs">
+                <input type="range" id="tokensRange" min="1000" max="160000" step="1000" value="10000" />
+                <input type="number" id="tokensNum" min="1000" max="160000" step="1000" value="10000" />
+              </div>
+              <p class="hint" data-i18n="fTokensHint"><b>Assumption — your setting, not a published figure.</b> A claim circulates that AI cost fell “from 160,000 to under 10,000 tokens per block”; Blonskr's essay contains <b>no token counts at all</b> (full text re-read for the Dec 5 research), so treat the whole scale as yours to assume. Default: 10,000. Cost per trial scales linearly with this budget.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="costNum"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span data-i18n="fCost">API cost per trial</span></label><span class="unit" data-i18n="fCostUnit">USD</span></div>
+              <div class="field-inputs">
+                <input type="range" id="costRange" min="0.001" max="2" step="0.001" value="0.044" />
+                <input type="number" id="costNum" min="0" max="100" step="0.001" value="0.044" />
+              </div>
+              <p class="hint" data-i18n="fCostHint">Set from the model and token budget above (rate × budget ÷ 10,000) — default <b>$0.044</b> (Claude Sonnet 5.5 @ 10k tokens). Type your own figure to override. Note: the Dec 3 test's &gt;$2,000/hour was <b>total spend including 20+ cloud servers</b>, not an API-only rate, so it is not used to derive this.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="hoursNum"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span data-i18n="fHours">Hours run per day</span></label><span class="unit" data-i18n="fHoursUnit">hrs / day</span></div>
+              <div class="field-inputs">
+                <input type="range" id="hoursRange" min="1" max="24" step="1" value="24" />
+                <input type="number" id="hoursNum" min="1" max="24" step="1" value="24" />
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="daysNum"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span data-i18n="fDays">Days to solve one problem</span></label><span class="unit" data-i18n="fDaysUnit">days</span></div>
+              <div class="field-inputs">
+                <input type="range" id="daysRange" min="1" max="60" step="1" value="7" />
+                <input type="number" id="daysNum" min="1" max="365" step="1" value="7" />
+              </div>
+              <p class="hint" data-i18n="fDaysHint">There is <b>no deadline</b> in the design — the swarm works until the optimum is found, and the bounty pays out once, at the breakthrough. This is your guess; no problem has run to completion yet.</p>
+            </div>
+
+            <div class="field">
+              <div class="field-head"><label for="priceNum"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><path d="M7.5 7.5h.01"/></svg><span data-i18n="fPrice">BEM price</span></label><span class="unit" data-i18n="fPriceUnit">USD</span></div>
+              <div class="field-inputs">
+                <input type="range" id="priceRange" min="0.5" max="25" step="0.01" value="6.50" />
+                <input type="number" id="priceNum" min="0.01" max="1000" step="0.01" value="6.50" />
+              </div>
+              <p class="hint" data-i18n="fPriceHint">Reported fall: <b>Dec 2 $8.28 → Dec 3 $7.58 → Dec 4 $7.12 → Dec 5 $6.50</b>. Default is the Dec 5 snapshot. Bounties are paid in BEM, so this price decides what a bounty is really worth.</p>
+              <p class="hint" id="priceStatus">Price as of the <b>Dec 5, 2026 snapshot</b> — checking for a live price…</p>
+            </div>
+          </div>
+
+          <!-- results -->
+          <div>
+            <div class="card verdict">
+              <div class="vlabel"><svg class="fi" style="color:var(--ink-soft)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span data-i18n="verdictLabel">Expected daily result per setup</span></div>
+              <div class="vbig" id="verdictBig">—</div>
+              <p class="vsub" id="verdictSub">—</p>
+            </div>
+
+            <div class="card range-rows">
+              <h3 style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);margin:2px 0 12px;"><svg class="fi" style="color:var(--ink-soft)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span data-i18n="rangeTitle">Daily result range</span></h3>
+              <div class="rrow">
+                <div class="rrow-head"><span data-i18n="rangeLow">Share pool only — steady earnings, no breakthrough needed</span><span class="rv" id="pnlLow">—</span></div>
+                <div class="track"><div class="zero"></div><div class="bar" id="barLow"></div></div>
+              </div>
+              <div class="rrow">
+                <div class="rrow-head"><span data-i18n="rangeMid">Expected — share + your breakthrough chance</span><span class="rv" id="pnlMid">—</span></div>
+                <div class="track"><div class="zero"></div><div class="bar" id="barMid"></div></div>
+              </div>
+              <div class="rrow">
+                <div class="rrow-head"><span data-i18n="rangeHigh">Jackpot case — your unit lands the breakthrough</span><span class="rv" id="pnlHigh">—</span></div>
+                <div class="track"><div class="zero"></div><div class="bar" id="barHigh"></div></div>
+              </div>
+              <div class="track-labels"><span data-i18n="trackBelow">below break-even</span><span>$0</span><span data-i18n="trackAhead">ahead</span></div>
+            </div>
+
+            <div class="card kv">
+              <div class="row"><span class="k" data-i18n="kvBEExp">Break-even bounty (expected basis)</span><span class="v" id="beExpected">—</span></div>
+              <div class="row"><span class="k" data-i18n="kvBEShare">Break-even bounty (share pool alone)</span><span class="v" id="beShare">—</span></div>
+              <div class="row"><span class="k" data-i18n="kvAPISpend">Your API spend</span><span class="v" id="apiSpend">—</span></div>
+              <div class="row"><span class="k" data-i18n="kvEarn">Expected earnings per problem</span><span class="v" id="earnProblem">—</span></div>
+              <div class="row"><span class="k" data-i18n="kvChance">Your breakthrough chance per problem</span><span class="v" id="chance">—</span></div>
+              <div class="row"><span class="k" data-i18n="kvStake">Capital locked in stake</span><span class="v" id="stakeOut">—</span></div>
+            </div>
+
+            <div class="card panel" style="margin-top:18px;">
+              <h3><svg class="fi" style="color:var(--ink-soft)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-i18n="stakeTitle">The stake — fixed by the design, not a guess</span></h3>
+          <div class="fixed-fact"><span class="k"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span data-i18n="sfStakeK">Stake per compute-unit slot (X Layer)</span></span><span class="v" data-i18n="sfStakeV">100 BEM <small>≈ $650 at the Dec 5 snapshot ($6.50); refundable on exit</small></span></div>
+          <div class="fixed-fact"><span class="k"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 18V6"/></svg><span data-i18n="sfOkbK">OKB price</span></span><span class="v" id="okbFact">$73.50 <small>Dec 5 snapshot</small></span></div>
+          <div class="fixed-fact"><span class="k"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 2-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0 3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg><span data-i18n="sfActK">Slot activation</span></span><span class="v">0.1 OKB <small id="activationFact">= $7.35 per slot, one-time, at $73.50 OKB</small></span></div>
+          <div class="fixed-fact"><span class="k"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i18n="sfWhatK">What the stake does by itself</span></span><span class="v" data-i18n="sfWhatV">Opens the slot <small>eligibility — every reward comes from verified work</small></span></div>
+          <div class="fixed-fact"><span class="k"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span data-i18n="sfUnstakeK">Unstaking</span></span><span class="v" data-i18n="sfUnstakeV">7-day wait + 1% fee <small>1 BEM per slot ≈ $6.50 at the Dec 5 snapshot</small></span></div>
+          <p class="hint" id="okbStatus">OKB as of the <b>Dec 5, 2026 snapshot</b> ($73.50) — checking for a live price…</p>
+          <p class="hint" style="margin-top:10px;" data-i18n="communityNote">Per a community on-chain reading reported Dec 1 (@musinoot, via the daily briefings), a staking contract with these terms has been deployed on X Layer by the TapeOut deployer address; it is <b>upgradeable, with upgrade rights held by a 3/5 multisig</b>. No contract address was published in the sources consulted, so this is a <b>reported claim</b>, not independently verified.</p>
+            </div>
+          </div>
+        </div>
+
+        <details class="assumptions">
+          <summary data-i18n="asmSummary">How the math works — model &amp; assumptions</summary>
+          <ul>
+            <li data-i18n="asm1">All units are assumed equal: same speed, same cost, same valid-contribution share. Real swarms won't be equal — treat outputs as the <em>average</em> unit's expectation.</li>
+            <li data-i18n="asm2">Per problem, the 40% share pool is split by valid contribution, so an average setup's expected share is <span class="formula">0.40 × bounty × your units ÷ total units</span>.</li>
+            <li data-i18n="asm3">The 50% breakthrough prize is a lottery among equals: expected value per problem is <span class="formula">0.50 × bounty × your units ÷ total units</span>. Expected total per problem = <span class="formula">0.90 × bounty × your units ÷ total units</span> (the platform's 10% never reaches participants).</li>
+            <li data-i18n="asm4">Daily figures divide the per-problem expectation by your “days to solve” input and subtract API spend: <span class="formula">daily cost = trials/hr × hrs/day × cost/trial × your units</span>.</li>
+            <li data-i18n="asm5">Break-even bounty solves expected daily P&amp;L = 0: <span class="formula">bounty* = daily cost × total units × days ÷ (0.90 × BEM price)</span>. On the share-only basis, replace 0.90 with 0.40.</li>
+            <li data-i18n="asm6">API cost per trial = the selected model's published rate at 10,000 tokens × (token budget ÷ 10,000). The token budget is an <b>assumption</b>: neither the essay nor the recap publishes token counts.</li>
+            <li data-i18n="asm7">Not modelled as costs: the 0.1 OKB activation ($7.35 per slot at the Dec 5 OKB snapshot of $73.50), the 1% unstake fee (≈$6.50 per slot at $6.50 BEM, after a 7-day wait), electricity/hardware, and BEM price movement while you wait. Stake principal is locked capital, not a cost — unless BEM falls while it's locked.</li>
+            <li data-i18n="asm8">Running more of your own units scales revenue and cost together — it does <strong>not</strong> change the break-even bounty.</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- ================= HOW IT WORKS ================= -->
+      <section id="how">
+        <div class="sec-head"><h2 data-i18n="howH2">How it works</h2></div>
+        <div class="how-strip">
+          <div class="card how-step">
+            <div class="hn"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3"/><path d="M14 2v4M8 10v4M16 18v4"/></svg><span data-i18n="step1n">Step 1</span></div>
+            <h3 data-i18n="step1h">Set your assumptions</h3>
+            <p data-i18n="step1p">Bounty size, swarm size, your AI model and token budget, pace and hours. Every default is labelled with its source — essay, Dec 3 test, or published price list.</p>
+          </div>
+          <div class="card how-step">
+            <div class="hn"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg><span data-i18n="step2n">Step 2</span></div>
+            <h3 data-i18n="step2h">Read the verdict</h3>
+            <p data-i18n="step2p">The expected daily result, the full range from share-pool-only to jackpot, and the break-even bounty update live as you move the sliders.</p>
+          </div>
+          <div class="card how-step">
+            <div class="hn"><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg><span data-i18n="step3n">Step 3</span></div>
+            <h3 data-i18n="step3h">Judge any real bounty</h3>
+            <p data-i18n="step3p">Before staking 100 BEM on a slot, compare the bounty on offer against the break-even line. If a bounty sits below the line, the levers are right here: a larger bounty, a cheaper model, or a leaner pace.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SPLIT ================= -->
+      <section id="split">
+        <div class="sec-head"><span class="sec-num">02</span><h2 data-i18n="splitH2">Where a bounty goes: the 50 / 40 / 10 split</h2></div>
+        <p class="sec-sub" data-i18n="splitSub">The draft specification divides each bounty three ways. The bar and amounts below follow the bounty size set in the simulator.</p>
+
+        <div class="split-bar" aria-hidden="true">
+          <div class="seg seg-a" style="width:50%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>50%</div>
+          <div class="seg seg-b" style="width:40%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>40%</div>
+          <div class="seg seg-c" style="width:10%"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg>10%</div>
+        </div>
+        <div class="split-legend">
+          <div class="card item">
+            <svg class="fi-c" style="color:#0d7a46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><b data-i18n="splitAT">Breakthrough prize</b>
+            <div class="amt" id="splitA">—</div>
+            <p data-i18n="splitAP">To the unit(s) that break the record and reach the optimum. The completion prize sits <b>inside</b> this pool: read literally, the final solver takes 10% of the pool = <b>5% of the bounty</b> (<span id="splitCompletion">—</span>), and the remaining <b>45% of the bounty</b> is split across the improvement chain.</p>
+          </div>
+          <div class="card item">
+            <svg class="fi-c" style="color:#1f5fa8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><b data-i18n="splitBT">Contribution share</b>
+            <div class="amt" id="splitB">—</div>
+            <p data-i18n="splitBP">Split among <b>all</b> participants by valid contribution — verified submissions, not raw attempts. This is the steady income that keeps ordinary units in the swarm.</p>
+          </div>
+          <div class="card item">
+            <svg class="fi-c" style="color:#a86e08" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><path d="M6 6h.01M6 18h.01"/></svg><b data-i18n="splitCT">Platform</b>
+            <div class="amt" id="splitC">—</div>
+            <p data-i18n="splitCP">Funds the dispatch, verification server and ledger that every submission depends on.</p>
+          </div>
+        </div>
+
+        <p class="footnote" data-i18n="splitFootnote"><b>Reading note — not settled:</b> the draft's “10% completion” is ambiguous. This page defaults to the literal reading — 10% of the breakthrough pool = 5% of the bounty (5 BEM per 100). An alternative reading takes it as 10 points of the whole bounty (10 BEM per 100). The draft should say which it means; until it does, neither figure is a settled rule. Everywhere on this page the split is a <b>draft design — economics undecided</b>.</p>
+
+        <div class="warn-note" data-i18n="splitWarn"><b>One figure to get right:</b> KuCoin's widely-shared guide lists “50% breakthrough + 10% completion + 40% share” and <em>then adds</em> “additionally, 10% to platform operations” — which adds up to <b>110% of one bounty</b>. The draft's own text gives the cleaner reading: the bounty is divided into three parts, and the completion prize sits <em>inside</em> the breakthrough 50%. 50 + 40 + 10 = 100. The proposal in section 05 uses it that way.</div>
+      </section>
+
+      <!-- ================= DEC 3 TEST ================= -->
+      <section id="test">
+        <div class="sec-head"><span class="sec-num">03</span><h2 data-i18n="testH2">The evidence: the Dec 3 test</h2></div>
+        <p class="sec-sub" data-i18n="testSub">The only large-scale TapeSwarm run so far, from Blonskr's own recap (verified across two independent mirrors and tapeout.link/news). These are the numbers the simulator's defaults come from.</p>
+        <div class="stat-grid">
+          <div class="card stat"><div class="n">500</div><div class="l" data-i18n="stat1l">compute units online at once — on the founder's own 20+ rented cloud servers, 12 API keys</div></div>
+          <div class="card stat"><div class="n">40,603</div><div class="l" data-i18n="stat2l">task claims made during the day</div></div>
+          <div class="card stat"><div class="n">14,275</div><div class="l" data-i18n="stat3l">verified functionally correct after full server-side validation</div></div>
+          <div class="card stat"><div class="n">35.2%</div><div class="l" data-i18n="stat4l">verified-correct rate — 14,275 of 40,603 claims</div></div>
+          <div class="card stat"><div class="n">3.4–6.8<span style="font-size:.9rem">/hr</span></div><div class="l" data-i18n="stat5l">observed submissions per unit per hour — a range, because the recap never pins down an exact test window</div></div>
+          <div class="card stat"><div class="n">&gt;$2,000<span style="font-size:.9rem">/hr</span></div><div class="l" data-i18n="stat6l">total cost of running the full 500-unit test, 20+ cloud servers included — not API-only spend; scaled back to 100 units the same day</div></div>
+        </div>
+        <p class="footnote" data-i18n="testFootnote">Why a range, not a rate: 40,603 claims ÷ 500 units = 81.2 claims per unit across the test; spread over 24 hours that is 3.4/hr, over 12 hours 6.8/hr — and no readable source fixes the window, so this page never quotes a single “actual” claims-per-hour figure. Also from the recap: dispatch was upgraded 6 times that day, the relay tree gained 45 nodes, group memory gained 2,628 entries, and one improvement cut key gates from 61 to 54 at unchanged cost. One correction to a widely repeated claim: the essay and recap publish <b>no token counts</b> — the “160,000 → under 10,000 tokens per block” figure is not in Blonskr's text, whatever secondary posts say.</p>
+        <div class="card checks">
+          <h3 data-i18n="checksH3">Proof point — the model, cross-checked against the founder's published numbers</h3>
+          <div class="check"><span class="mark ok">✓</span><span data-i18n="check1"><b>Cost check:</b> the reported <b>more than $2,000/hour</b> was the <b>total</b> test bill — 20+ rented cloud servers plus API spend — so it cannot be divided into a per-trial API price. The simulator instead prices trials from published model rates: default Claude Sonnet 5.5 at <b>$0.044 per trial</b> (10,000-token assumption).</span></div>
+          <div class="check"><span class="mark ok">✓</span><span data-i18n="check2"><b>Throughput check:</b> 40,603 claims ÷ 500 units = 81.2 per unit; over any plausible window that is <b>3.4–6.8 per unit per hour</b> — the simulator's observed presets quote the range, not a single rate. Verified-correct: 14,275 ÷ 40,603 = <b>35.2%</b>.</span></div>
+          <div class="check"><span class="mark ok">✓</span><span data-i18n="check3"><b>Split check:</b> the draft's reward split sums to exactly 100% — 50 + 40 + 10 — once the completion prize is counted inside the breakthrough share, as the draft's own text specifies.</span></div>
+          <div class="check"><span class="mark ok">✓</span><span data-i18n="check4"><b>Correction check:</b> KuCoin's guide prints the same split as 50 + 10 + 40 + 10 = <b>110%</b> — more than one bounty holds. The draft's own 100% reading is the one that adds up, and it is what the simulator and the proposal use.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= BEM PRICE ================= -->
+      <section id="price">
+        <div class="sec-head"><span class="sec-num">04</span><h2 data-i18n="priceH2">Why the BEM price input matters</h2></div>
+        <p class="sec-sub" data-i18n="priceSub">Bounties are denominated in BEM, but API bills are paid in dollars — so when BEM moves, the dollar value of every bounty moves with it while costs stay fixed. BEM fell roughly 60% in the 30 days before this research, which is exactly why the price is yours to set in the simulator.</p>
+        <div class="card chart-card">
+          <svg viewBox="0 0 560 164" role="img" data-i18n-aria="chartAria" aria-label="BEM price fell from $8.28 on Dec 2 to $7.58 on Dec 3, $7.12 on Dec 4 and $6.50 on Dec 5, 2026">
+            <line x1="44" y1="63" x2="544" y2="63" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/>
+            <line x1="44" y1="97" x2="544" y2="97" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/>
+            <text x="36" y="67" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="var(--ink-soft)">$8</text>
+            <text x="36" y="101" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="var(--ink-soft)">$7</text>
+            <polyline points="95,54 215,77 335,93 455,113" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+            <circle cx="95" cy="54" r="4.5" fill="var(--red)"/>
+            <circle cx="215" cy="77" r="4.5" fill="var(--red)"/>
+            <circle cx="335" cy="93" r="4.5" fill="var(--red)"/>
+            <circle cx="455" cy="113" r="4.5" fill="var(--red)"/>
+            <text x="95" y="42" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="600" fill="var(--ink)">$8.28</text>
+            <text x="215" y="65" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="600" fill="var(--ink)">$7.58</text>
+            <text x="335" y="81" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="600" fill="var(--ink)">$7.12</text>
+            <text x="455" y="101" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="12" font-weight="600" fill="var(--ink)">$6.50</text>
+            <text x="95" y="152" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="var(--ink-soft)" data-i18n="chartD2">Dec 2</text>
+            <text x="215" y="152" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="var(--ink-soft)" data-i18n="chartD3">Dec 3</text>
+            <text x="335" y="152" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="var(--ink-soft)" data-i18n="chartD4">Dec 4</text>
+            <text x="455" y="152" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="var(--ink-soft)" data-i18n="chartD5">Dec 5</text>
+          </svg>
+          <p class="chart-caption" data-i18n="chartCaption">BEM / USD, reported daily figures, Dec 2–5, 2026</p>
+          <p class="chart-note" data-i18n="chartNote">Reported daily figures: Dec 2 $8.28 · Dec 3 $7.58 · Dec 4 $7.12 · Dec 5 $6.50 — the Dec 5 figure is the snapshot the simulator defaults to. Sources: ecosystem daily reporting compiled in the Dec 5, 2026 research pass. Four reported points — not a live feed; the simulator tries a live CoinGecko price on load and falls back to this snapshot if the fetch fails.</p>
+        </div>
+      </section>
+
+      <!-- ================= PROPOSAL ================= -->
+      <section id="proposal">
+        <div class="sec-head"><span class="sec-num">05</span><h2 data-i18n="propH2">A proposal for the economic rules</h2></div>
+        <p class="sec-sub" data-i18n="propSub">Blonskr asked the community for suggestions on Dec 3. This is one — written to be argued with. It keeps the draft's own split, fixes the arithmetic that has confused every retelling since, and adds the one rule the draft is missing: a bounty-sizing test any publisher can run before posting.</p>
+
+        <p data-i18n="propIntro1">TapeSwarm is Blonskr's design for a swarm of AI agents and home CPUs that jointly solve one hard circuit-optimization problem, paid from a BEM bounty. Before anyone stakes <strong>100 BEM</strong> and pays their own AI API bills, there is a basic question worth answering with numbers: <strong>what does it take for an average compute unit to come out ahead?</strong></p>
+        <p data-i18n="propIntro2">On Dec 3, 2026 — after a one-day test with 500 units that cost him more than $2,000 per hour in total — rented servers included, not API bills alone — Blonskr closed his recap by saying the economics are still an open question, and asked the community for help:</p>
+        <blockquote class="founder">
+          <p data-i18n="founderQuote">“Oh, also, I don't yet have a clear direction on the economic rules — can anyone give me suggestions?”</p>
+          <cite data-i18n="founderCite">— Blonskr, TapeSwarm test recap, Dec 3, 2026 (via independent mirrors of the post)</cite>
+        </blockquote>
+
+        <div class="card proposal">
+          <p class="p-title" data-i18n="propTitle">TapeSwarm economic rules — a community proposal</p>
+          <p class="p-sub" data-i18n="propPSub">Status: proposal for discussion. TapeSwarm's economics are undecided as of Dec 5, 2026; nothing below is an official rule, and TapeSwarm is not open to the public yet.</p>
+
+          <div class="rule"><div class="rn">1</div><div>
+            <h3 data-i18n="rule1h">One bounty = 100%. Split it 50 / 40 / 10 — and say so everywhere.</h3>
+            <p data-i18n="rule1p"><b>50%</b> breakthrough prize, <b>40%</b> contribution share, <b>10%</b> platform. The completion prize sits <b>inside the breakthrough 50%</b>: read literally, the final solver takes 10% of that pool — <b>5% of the bounty</b> — and the other 45% of the bounty is split across the improvement chain. The draft should also kill the ambiguity: an alternative reading (10 points of the whole bounty) is footnoted in section 02, and only the founder can settle which is meant. Every guide, tutorial and UI should print exactly these three numbers. KuCoin's widely shared guide prints a version that sums to 110%; bringing it in line with the draft's three numbers keeps every figure easy to check — and easy to trust.</p>
+          </div></div>
+
+          <div class="rule"><div class="rn">2</div><div>
+            <h3 data-i18n="rule2h">The share pool is the salary; the breakthrough is the bonus.</h3>
+            <p data-i18n="rule2p">Distribute the 40% strictly by <b>valid contribution</b> — verified submissions and record improvements — never by raw claims or uptime. The simulator shows why: for an average unit, the share pool is the predictable income, and at the default modelled API cost ($0.044/trial — Claude Sonnet 5.5 at a 10,000-token assumption) the bounty has to be sized so that pool carries its weight. A share pool that keeps honest units near break-even is what makes running a unit worthwhile for everyone — not just for breakthrough hunters.</p>
+          </div></div>
+
+          <div class="rule"><div class="rn">3</div><div>
+            <h3 data-i18n="rule3h">Publish a break-even test with every bounty.</h3>
+            <p data-i18n="rule3p">Before a problem opens, publish the bounty alongside the swarm size it assumes and the break-even bounty at current costs. Worked example, at the simulator's defaults (design pace 10 trials/unit/hour, $0.044 per trial at published Claude Sonnet 5.5 rates with a 10,000-token assumption, 24 hrs/day, a 7-day problem, 500 units, BEM at the Dec 5 snapshot of $6.50): an average unit breaks even once the bounty reaches at least <span class="big" id="workedBE">—</span> on the expected basis — or <span class="big" id="workedBEShare">—</span> counting on the share pool alone. Against that yardstick, the essay's 100 BEM worked example is best read as an illustration of the mechanics — real bounties sized by this test are what make participation pay. Publishers — starting with the official pool, the expected first publisher — can size bounties from this test instead of round numbers.</p>
+          </div></div>
+
+          <div class="rule"><div class="rn">4</div><div>
+            <h3 data-i18n="rule4h">Keep the bounty locked and the clock open.</h3>
+            <p data-i18n="rule4p">Keep the essay's two protections as hard rules: the publisher <b>cannot withdraw</b> a posted bounty, and there is <b>no deadline</b> — work continues until the optimum is found. Participants spend real API money against that bounty; both rules are what make the spend rational.</p>
+          </div></div>
+
+          <div class="rule"><div class="rn">5</div><div>
+            <h3 data-i18n="rule5h">Stake stays a key, not an investment.</h3>
+            <p data-i18n="rule5p">Keep staking as <b>eligibility only</b>: 100 BEM opens a slot and earns nothing by itself; all yield comes from verified work. Publish the staking contract's address and its upgrade rights (reported as a 3/5 multisig) before staking opens, so everyone can check both up front and stake with confidence.</p>
+          </div></div>
+
+          <div class="rule"><div class="rn">6</div><div>
+            <h3 data-i18n="rule6h">Keep the costs public — the founder already does.</h3>
+            <p data-i18n="rule6p">The founder already publishes his costs — the &gt;$2,000/hour total test bill (servers and API spend together) is why this proposal can be written at all. Keep that norm: every large test should report units, submissions, verification rate and total spend, so the break-even math above can be re-run by anyone, including the people deciding whether to stake.</p>
+          </div></div>
+        </div>
+      </section>
+
+      <!-- ================= OPEN QUESTIONS ================= -->
+      <section id="open">
+        <div class="sec-head"><span class="sec-num">06</span><h2 data-i18n="openH2">What's next — the open questions</h2></div>
+        <div class="card oq">
+          <ul class="tight" style="margin-top:12px;">
+            <li data-i18n="oq1"><b>The public client is the next milestone.</b> As of Dec 5, TapeSwarm is a draft plus a closed, founder-run test. The launch date is still to come, and when it lands, the official link will come from Blonskr.</li>
+            <li data-i18n="oq2"><b>From one operator to thousands.</b> The Dec 3 test ran 500 units on Blonskr's own 20+ cloud servers and 12 API keys. The exciting next step is watching the same economics play out with thousands of independent participants, each with their own models and setups.</li>
+            <li data-i18n="oq3"><b>Ledger anchoring, to be documented.</b> KuCoin's guide describes a ledger fingerprint recorded on X Layer every minute; the contract address and explorer link are expected alongside the public materials.</li>
+            <li data-i18n="oq4"><b>More mechanics to look forward to.</b> A points system and a “5% of the share pool released daily” rule appear in KuCoin's guide; the draft's own text will confirm their final shape.</li>
+            <li data-i18n="oq5"><b>Verification is server-side by design.</b> The hash-chained ledger makes every result checkable after the fact, and the server judges validity in real time — a design choice the community conversation can keep shaping.</li>
+          </ul>
+        </div>
+        <div class="danger-note" data-i18n="dangerNote"><b>Stick to the official source:</b> tapeswarm.com is an <b>unrelated trading product</b> — it is not TapeOut's TapeSwarm. The official TapeSwarm client hasn't been released yet, so until Blonskr publishes the official link, anything offered as a “TapeSwarm client download” isn't it. The same goes for tokens: there is <b>no TapeSwarm token</b> — a “TapeSwarm” token listed on DEX Screener is unrelated to TapeOut, and this page never shows a price for it.</div>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section id="faq">
+        <div class="sec-head"><span class="sec-num">07</span><h2 data-i18n="faqH2">Frequently asked questions</h2></div>
+        <p class="sec-sub" data-i18n="faqSub">Short answers, in plain language. Everything here follows the same labelled sources and dates as the rest of the page — research current to Dec 5, 2026.</p>
+
+        <details class="card faq-item">
+          <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq1q">What is TapeSwarm?</span></summary>
+          <p class="faq-a" data-i18n="faq1a">Blonskr's design for a swarm of AI agents and home CPUs that jointly solve one hard circuit-optimization problem, paid from a BEM bounty posted by the problem's publisher. As of Dec 5, 2026 it is a <b>draft design plus one closed, founder-run test</b> — there is no public client and no way to join yet.</p>
+        </details>
+
+        <details class="card faq-item">
+          <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq2q">What does this calculator answer?</span></summary>
+          <p class="faq-a" data-i18n="faq2a">One question: <b>if you ran a compute unit under the draft's proposed rules, what would it take to come out ahead each day?</b> You set the bounty, swarm size, AI model cost and pace; it returns the expected daily result range and the break-even bounty — the bounty size at which an average unit starts earning.</p>
+        </details>
+
+        <details class="card faq-item">
+          <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq3q">Where do the numbers come from?</span></summary>
+          <p class="faq-a" data-i18n="faq3a">From the sources labelled under each input: Blonskr's Nov 30, 2026 essay and draft specification, his Dec 3, 2026 test recap (500 units, 40,603 claims, 35.2% verified correct), published API price lists for the Claude, DeepSeek and Kimi model families, and BEM/OKB prices — fetched live from CoinGecko when the page loads, or the Dec 5, 2026 snapshot (BEM $6.50, OKB $73.50) when the fetch fails. Full list in section 08.</p>
+        </details>
+
+        <details class="card faq-item">
+          <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq4q">Is the reward split final?</span></summary>
+          <p class="faq-a" data-i18n="faq4a"><b>No.</b> The 50 / 40 / 10 split (breakthrough prize / contribution share / platform) is a <b>draft design — the economics are undecided</b>. Blonskr said so himself in his Dec 3 recap and asked the community for suggestions; the proposal in section 05 is one answer, not an official rule.</p>
+        </details>
+
+        <details class="card faq-item">
+          <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq5q">Do I need a wallet or sign-in to use this?</span></summary>
+          <p class="faq-a" data-i18n="faq5a"><b>No.</b> The calculator runs entirely on this page. There is no wallet connection, no account, and nothing to install — open it and move the sliders.</p>
+        </details>
+
+        <details class="card faq-item">
+          <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq6q">What does it cost to run a unit?</span></summary>
+          <p class="faq-a" data-i18n="faq6a">Three things, under the draft design: a <b>100 BEM stake</b> per unit slot (≈ $650 at the Dec 5 snapshot of $6.50 — locked capital, refundable on exit after a 7-day wait and 1% fee), a one-time <b>0.1 OKB slot activation</b> (≈ $7.35 at $73.50 OKB), and your <b>own AI API bills</b> — every trial your unit submits costs whatever your chosen model charges, $0.0022 to $0.110 per trial at the published rates compiled on Dec 5. The stake opens the slot; every reward comes from verified work.</p>
+        </details>
+
+        <details class="card faq-item">
+          <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq7q">What would make the default profitable?</span></summary>
+          <p class="faq-a" data-i18n="faq7a">Two levers, both in your hands. At the documented defaults, one unit at the design pace (10 trials/hour, 24 hours) spends about <b>$10.56 a day</b> on API calls at the default Claude Sonnet 5.5 rate, while its expected share of a 100 BEM bounty split across 500 competing units is worth about <b>$0.17 a day</b>. Raise the bounty to roughly <b>6,318 BEM</b> and the average unit breaks even — or bring the cost side down with a cheaper model or a leaner token budget, and the break-even bounty falls with it. That gap is exactly the open question the founder asked about — and this page exists so anyone can run the numbers and help answer it.</p>
+        </details>
+      </section>
+
+      <!-- ================= SOURCES ================= -->
+      <section id="sources">
+        <div class="sec-head"><span class="sec-num">08</span><h2 data-i18n="srcH2">Sources</h2></div>
+        <p class="sec-sub" data-i18n="srcSub">Built from a deep-research pass dated Dec 5, 2026. Blonskr's original posts were verified through independent full-text reprints and mirrors (exact post IDs could not be recovered).</p>
+        <ul class="src-list tight">
+          <li data-i18n="src1">Blonskr, “TapeSwarm: let 10,000 AI agents solve one problem at the same time” (essay, Nov 30, 2026) and “TapeSwarm distributed intelligent-agent collaboration cluster (draft)” (specification, Nov 30, 2026) — full texts via xzhishu and SoPilot reprints.</li>
+          <li data-i18n="src2">Blonskr, Dec 3, 2026 test recap and updates — full text via <a href="https://nitter.mie.foundation/btc1668899" target="_blank" rel="noopener">btc1668899 briefings mirror</a>, <a href="https://nitter.gq/Man58Aha" target="_blank" rel="noopener">Man58Aha mirror</a>, and <a href="https://tapeout.link/news" target="_blank" rel="noopener">tapeout.link/news</a>.</li>
+          <li data-i18n="src3">KuCoin, “TapeOut has made another move! The design of TapeSwarm is truly impressive” — <a href="https://www.kucoin.com/news/insight/X/6b0d07f9fe5fdf0007d5fe0c" target="_blank" rel="noopener">kucoin.com</a> (participation walkthrough and 6-minute trial estimate; its reward split sums to 110% as printed — see section 02).</li>
+          <li data-i18n="src4">BetaBriefing, “The Arena — Monday, November 30, 2026” — <a href="https://betabriefing.ai/channels/the-arena/briefings/2026-11-30/" target="_blank" rel="noopener">betabriefing.ai</a>.</li>
+          <li data-i18n="src5">BEM prices Dec 2–5, 2026 ($8.28 / $7.58 / $7.12 / $6.50) and OKB $73.50 (Dec 5 snapshot): ecosystem daily reporting compiled in the Dec 5 research pass. Live prices are attempted from CoinGecko (BEM, OKB) each time this page loads, with the Dec 5 snapshot as fallback.</li>
+          <li data-i18n="src6">LLM API prices: published per-token rate cards for the DeepSeek, Kimi and Claude model families, converted to a per-trial cost at 10,000 tokens, as compiled in the Dec 5, 2026 research pass.</li>
+        </ul>
+      </section>
+
+      <footer>
+        <p data-i18n="foot1">TapeSwarm Economics Simulator — an independent community tool and proposal, not an official TapeOut product. Figures marked “estimate” are derived from the cited test data, not measured. Nothing here is financial advice. TapeSwarm has not opened to the public yet — this tool exists so the economics are ready when it does.</p>
+        <p data-i18n="foot2">The reward split and every other rule shown on this page are a <strong>draft design — economics undecided</strong> as of Dec 5, 2026. Sources for every figure are listed in section 08 above.</p>
+        <p data-i18n="footCredit">Built by <a href="https://x.com/Zexo_hype" target="_blank" rel="noopener">@Zexo_hype</a></p>
+      </footer>
+    </div>
+
+    <script>
+      // Simplified Chinese translations for every [data-i18n] element.
+      // English originals are captured from the DOM at runtime, so only zh lives here.
+      var ZH = {
+        tagline: '看看一个单元需要什么才能胜出',
+        heroH1: '运行一个 TapeSwarm 单元：<span class="q">需要什么才能胜出？</span>',
+        heroPitch: '<span class="tag">TapeSwarm Economics Simulator</span>——设定赏金、API 成本和集群规模，即可查看单个计算单元的预期每日收益、盈亏平衡赏金和大奖上限。打开就能用：无需钱包、无需登录、无需设置。',
+        chipStatus: '状态：<b>草案 + 封闭测试</b>',
+        chipClient: '公开客户端：<b>尚未发布</b>',
+        chipRules: '经济规则：<b>尚未确定</b>',
+        chipResearch: '研究截至：<b>2026 年 12 月 5 日</b>',
+        heroIntro: '本页分两部分作答：一个<strong>模拟器</strong>，按草案提出的规则为单个单元算账；以及一份关于经济规则本身的<strong>一页提案</strong>——将奖励分配定为 50 / 40 / 10。细节——分配方式、12 月 3 日的测试证据、价格图表和来源——都在计算器下方。',
+        simH2: '模拟器',
+        simSub: '按你认为合理的数字设定，结论会实时更新。默认值都锚定在有据可查的事实上：文章中 100 BEM 的示例赏金、12 月 3 日测试的 500 个单元、设计中的每小时 10 次试算节奏、已公布的 Claude Sonnet 5.5 定价（按每次试算 10,000 个 token 的假设为 $0.044），以及 BEM 在 12 月 5 日的快照价格 $6.50——页面加载时若 CoinGecko 有响应，会实时刷新。',
+        provNote: '<b>临时默认值——请先读这里：</b>TapeSwarm 的经济规则尚未确定，因此<b>本页任何预填数字都不是经核实的费率</b>。每个默认值都来自 2026 年 12 月 5 日的研究，并在字段下方的提示中标注了来源；凡是假设，都会明说。页面加载时，BEM 和 OKB 价格会从 CoinGecko 实时获取；若获取失败，则回退到 12 月 5 日快照（BEM $6.50、OKB $73.50）。证据是区间的场合——12 月 3 日的吞吐量就是——页面印出的就是区间，输入由你设定：结论跟着你的数字走，而不是我们的。',
+        panelInputs: '你的假设',
+        fUnitsYou: '你运行的单元数',
+        fUnitsYouUnit: '每台电脑最多 5 个',
+        fUnitsYouHint: '设计规定一台电脑最多 <b>5 个计算单元</b>。每个单元都需要自己的一份 100 BEM 质押。',
+        fBounty: '赏金规模',
+        fBountyUnit: '每个问题的 BEM 数',
+        fBountyHint: '一次一个问题；发布者托管一份赏金且<b>无法撤回</b>。文章中的示例使用 <b>100 BEM</b>。目前尚未发布任何真实赏金。',
+        fUnits: '集群中的竞争单元数',
+        fUnitsUnit: '个单元',
+        chipUnits100: '100 · 缩减后的规模',
+        chipUnits500: '500 · 12 月 3 日测试',
+        chipUnits10000: '10,000 · 文章中的愿景',
+        fUnitsHint: '12 月 3 日的测试运行了 <b>500 个单元</b>——全部在创始人自己租用的 20 多台服务器上——之后因成本缩减到 <b>100</b> 个。',
+        fTrials: '每个单元每小时的提交数',
+        fTrialsUnit: '次试算 / 小时',
+        chipTrials10: '10 / 小时 · 设计值（文章）',
+        chipTrials34: '3.4 / 小时 · 实测区间下限',
+        chipTrials68: '6.8 / 小时 · 实测区间上限',
+        fTrialsHint: '设计值（文章）：每 <b>约 6 分钟</b>完成一次完整试算 = 10 次/小时。12 月 3 日实测：500 个单元共 40,603 次申领，但复盘从未明确测试窗口的确切时长，因此实测速率是一个<b>区间——每个单元每小时 3.4 到 6.8 次</b>（按 24 小时与 12 小时窗口分别计算）——从来不是单一的“实际”数字。这些申领中，<b>35.2%</b> 最终通过验证（40,603 次中的 14,275 次）。',
+        fModel: 'AI 模型',
+        fModelUnit: '每次试算成本（按 1 万 token）',
+        fModelHint: '按<b>每次试算 10,000 个 token</b> 计算的已公布单次价格，汇编于 2026 年 12 月 5 日的研究。你使用自己的 API 密钥付费（草案点名 Claude、DeepSeek、Kimi；也包括 GPT、Gemini 以及任何兼容 OpenAI 的 API）。',
+        fTokens: '每次试算的 token 预算',
+        fTokensUnit: 'token——假设值',
+        fTokensHint: '<b>假设——这是你的设定，不是已公布的数字。</b>有一种说法称 AI 成本“从每个区块 160,000 个 token 降到不足 10,000 个”；但 Blonskr 的文章中<b>根本没有任何 token 数字</b>（12 月 5 日研究时已重读全文），因此整个量表都应视为由你假设。默认：10,000。每次试算的成本随该预算线性变化。',
+        fCost: '每次试算的 API 成本',
+        fCostUnit: '美元',
+        fCostHint: '由上方的模型和 token 预算得出（费率 × 预算 ÷ 10,000）——默认 <b>$0.044</b>（Claude Sonnet 5.5，按 1 万 token）。输入你自己的数字即可覆盖。注意：12 月 3 日测试的每小时 &gt;$2,000 是<b>包含 20 多台云服务器的总支出</b>，不是纯 API 费率，因此不用于推导此数字。',
+        fHours: '每天运行小时数',
+        fHoursUnit: '小时 / 天',
+        fDays: '解决一个问题所需天数',
+        fDaysUnit: '天',
+        fDaysHint: '设计中<b>没有截止期限</b>——集群会一直工作到找到最优解，赏金在取得突破时一次性发放。这是你的估计；目前还没有任何问题完整运行到结束。',
+        fPrice: 'BEM 价格',
+        fPriceUnit: '美元',
+        fPriceHint: '报告的跌幅：<b>12 月 2 日 $8.28 → 12 月 3 日 $7.58 → 12 月 4 日 $7.12 → 12 月 5 日 $6.50</b>。默认为 12 月 5 日快照。赏金以 BEM 支付，因此这个价格决定了一份赏金的真实价值。',
+        verdictLabel: '每组配置的预期每日收益',
+        rangeTitle: '每日收益区间',
+        rangeLow: '仅份额池——稳定收益，无需取得突破',
+        rangeMid: '预期——份额 + 你的突破机会',
+        rangeHigh: '大奖情形——你的单元取得突破',
+        trackBelow: '低于盈亏平衡',
+        trackAhead: '盈利',
+        kvBEExp: '盈亏平衡赏金（按预期计）',
+        kvBEShare: '盈亏平衡赏金（仅按份额池计）',
+        kvAPISpend: '你的 API 支出',
+        kvEarn: '每个问题的预期收益',
+        kvChance: '你在每个问题中的突破概率',
+        kvStake: '质押锁定的资金',
+        stakeTitle: '质押——由设计固定，不是猜测',
+        sfStakeK: '每个计算单元槽位的质押（X Layer）',
+        sfStakeV: '100 BEM <small>按 12 月 5 日快照（$6.50）≈ $650；退出时可退还</small>',
+        sfOkbK: 'OKB 价格',
+        sfActK: '槽位激活',
+        sfWhatK: '质押本身的作用',
+        sfWhatV: '开启槽位 <small>参与资格——所有奖励都来自经验证的工作</small>',
+        sfUnstakeK: '解除质押',
+        sfUnstakeV: '等待 7 天 + 1% 费用 <small>每个槽位 1 BEM，按 12 月 5 日快照 ≈ $6.50</small>',
+        communityNote: '据 12 月 1 日报告的一份社区链上解读（@musinoot，经每日简报），一份带有这些条款的质押合约已由 TapeOut 的部署者地址部署在 X Layer 上；该合约<b>可升级，升级权限由一个 3/5 多签持有</b>。所查阅的来源中没有公布合约地址，因此这是一个<b>被报告的说法</b>，未经独立核实。',
+        asmSummary: '计算方法——模型与假设',
+        asm1: '假设所有单元相同：速度相同、成本相同、有效贡献份额相同。真实集群不会完全相同——请将输出视为<em>平均</em>单元的预期。',
+        asm2: '每个问题中，40% 的份额池按有效贡献分配，因此一组平均配置的预期份额为 <span class="formula">0.40 × 赏金 × 你的单元数 ÷ 总单元数</span>。',
+        asm3: '50% 的突破奖在同等单元之间相当于一次抽奖：每个问题的期望值为 <span class="formula">0.50 × 赏金 × 你的单元数 ÷ 总单元数</span>。每个问题的预期总额 = <span class="formula">0.90 × 赏金 × 你的单元数 ÷ 总单元数</span>（平台的 10% 不会到达参与者手中）。',
+        asm4: '每日数字 = 每个问题的预期 ÷ 你输入的“解决天数”，再减去 API 支出：<span class="formula">每日成本 = 每小时试算数 × 每天小时数 × 每次试算成本 × 你的单元数</span>。',
+        asm5: '盈亏平衡赏金使预期每日损益 = 0：<span class="formula">赏金* = 每日成本 × 总单元数 × 天数 ÷ (0.90 × BEM 价格)</span>。若仅按份额池计，将 0.90 换成 0.40。',
+        asm6: '每次试算的 API 成本 = 所选模型在 10,000 个 token 时的已公布费率 ×（token 预算 ÷ 10,000）。token 预算是一个<b>假设</b>：文章和复盘都没有公布 token 数字。',
+        asm7: '未计入成本的项目：0.1 OKB 激活费（按 12 月 5 日 OKB 快照 $73.50，每个槽位 $7.35）、1% 的解除质押费用（按 BEM $6.50，每个槽位约 $6.50，等待 7 天后）、电力/硬件，以及等待期间 BEM 的价格变动。质押本金是锁定的资金，不是成本——除非 BEM 在锁定期间下跌。',
+        asm8: '运行更多自己的单元会让收入和成本同步放大——但<strong>不会</strong>改变盈亏平衡赏金。',
+        howH2: '运作方式',
+        step1n: '第 1 步',
+        step1h: '设定你的假设',
+        step1p: '赏金规模、集群规模、你的 AI 模型和 token 预算、节奏和时长。每个默认值都标注了来源——文章、12 月 3 日测试或已公布的价格表。',
+        step2n: '第 2 步',
+        step2h: '查看结论',
+        step2p: '当你拖动滑块时，预期每日收益、从仅份额池到大奖情形的完整区间，以及盈亏平衡赏金都会实时更新。',
+        step3n: '第 3 步',
+        step3h: '评估任何真实赏金',
+        step3p: '在为一个槽位质押 100 BEM 之前，先把眼前的赏金与盈亏平衡线比较。如果赏金低于这条线，可调的杠杆就在这里：更大的赏金、更便宜的模型，或更精简的节奏。',
+        splitH2: '一份赏金的去向：50 / 40 / 10 分配',
+        splitSub: '草案规范将每份赏金分成三部分。下方的条形图和金额会跟随模拟器中设定的赏金规模。',
+        splitAT: '突破奖',
+        splitAP: '发给打破纪录并达到最优解的单元。完成奖位于这个池子<b>之内</b>：按字面理解，最终解决者拿走该池的 10% = <b>赏金的 5%</b>（<span id="splitCompletion">—</span>），其余<b>赏金的 45%</b>在改进链上分配。',
+        splitBT: '贡献份额',
+        splitBP: '按有效贡献在<b>所有</b>参与者之间分配——以经验证的提交为准，而不是原始尝试次数。这是让普通单元留在集群中的稳定收入。',
+        splitCT: '平台',
+        splitCP: '为每次提交都依赖的分发、验证服务器和账本提供资金。',
+        splitFootnote: '<b>阅读说明——尚未定论：</b>草案中的“10% 完成奖”含义不明确。本页默认采用字面理解——突破池的 10% = 赏金的 5%（每 100 BEM 中为 5 BEM）。另一种理解是将其视为整份赏金的 10 个百分点（每 100 BEM 中为 10 BEM）。草案应当说明指的是哪一种；在此之前，两个数字都不是确定的规则。本页各处的分配都是<b>草案设计——经济规则尚未确定</b>。',
+        splitWarn: '<b>一个必须弄对的数字：</b>KuCoin 广为流传的指南列出“50% 突破 + 10% 完成 + 40% 份额”，<em>然后又加上</em>“另外 10% 给平台运营”——加起来是<b>一份赏金的 110%</b>。草案本身的文字给出了更清晰的理解：赏金分成三部分，完成奖位于突破奖的 50% <em>之内</em>。50 + 40 + 10 = 100。第 05 节的提案就是这样使用的。',
+        testH2: '证据：12 月 3 日的测试',
+        testSub: '迄今为止唯一一次大规模 TapeSwarm 运行，来自 Blonskr 本人的复盘（已通过两个独立镜像和 tapeout.link/news 核实）。模拟器的默认值就来自这些数字。',
+        stat1l: '个计算单元同时在线——位于创始人自己租用的 20 多台云服务器上，使用 12 个 API 密钥',
+        stat2l: '当天发出的任务申领',
+        stat3l: '经服务器端完整验证后确认功能正确',
+        stat4l: '验证正确率——40,603 次申领中的 14,275 次',
+        stat5l: '每个单元每小时的实测提交数——是一个区间，因为复盘从未明确测试窗口的确切时长',
+        stat6l: '运行完整 500 单元测试的总成本，包含 20 多台云服务器——不是纯 API 支出；同一天缩减到 100 个单元',
+        testFootnote: '为什么是区间而不是速率：40,603 次申领 ÷ 500 个单元 = 整个测试中每个单元 81.2 次；摊到 24 小时是每小时 3.4 次，摊到 12 小时是每小时 6.8 次——没有任何可读来源能确定这个窗口，因此本页从不引用单一的“实际”每小时申领数字。复盘中还有：当天分发系统升级了 6 次，中继树增加了 45 个节点，群组记忆增加了 2,628 条，一项改进在成本不变的情况下将关键门从 61 个减到 54 个。对一个流传甚广的说法的一处更正：文章和复盘<b>没有公布任何 token 数字</b>——“每个区块从 160,000 降到不足 10,000 个 token”这个数字不在 Blonskr 的文字中，无论二手帖子怎么说。',
+        checksH3: '验证点——将模型与创始人公布的数字交叉核对',
+        check1: '<b>成本核对：</b>报告的<b>每小时超过 $2,000</b> 是测试的<b>总</b>账单——20 多台租用云服务器加上 API 支出——因此不能拆成每次试算的 API 价格。模拟器改用已公布的模型费率给试算定价：默认 Claude Sonnet 5.5 为<b>每次试算 $0.044</b>（按 10,000 个 token 的假设）。',
+        check2: '<b>吞吐量核对：</b>40,603 次申领 ÷ 500 个单元 = 每个单元 81.2 次；在任何合理窗口下都是<b>每个单元每小时 3.4–6.8 次</b>——模拟器的实测预设引用的是这个区间，而不是单一速率。验证正确：14,275 ÷ 40,603 = <b>35.2%</b>。',
+        check3: '<b>分配核对：</b>正如草案本身的文字所规定，一旦将完成奖计入突破份额之内，草案的奖励分配正好合计 100%——50 + 40 + 10。',
+        check4: '<b>更正核对：</b>KuCoin 的指南将同样的分配印为 50 + 10 + 40 + 10 = <b>110%</b>——超过了一份赏金所能容纳的量。草案本身的 100% 理解才是能算得通的，模拟器和提案用的都是它。',
+        priceH2: '为什么 BEM 价格输入很重要',
+        priceSub: '赏金以 BEM 计价，但 API 账单以美元支付——因此当 BEM 波动时，每份赏金的美元价值随之变动，而成本保持不变。在本次研究之前的 30 天里，BEM 下跌了约 60%，这正是模拟器中价格由你设定的原因。',
+        chartD2: '12月2日',
+        chartD3: '12月3日',
+        chartD4: '12月4日',
+        chartD5: '12月5日',
+        chartCaption: 'BEM / 美元，每日报告数据，2026 年 12 月 2–5 日',
+        chartNote: '每日报告数据：12 月 2 日 $8.28 · 12 月 3 日 $7.58 · 12 月 4 日 $7.12 · 12 月 5 日 $6.50——12 月 5 日的数字是模拟器默认使用的快照。来源：2026 年 12 月 5 日研究中汇编的生态每日报告。四个报告数据点——不是实时数据源；模拟器在加载时会尝试获取 CoinGecko 的实时价格，获取失败则回退到此快照。',
+        propH2: '一份关于经济规则的提案',
+        propSub: 'Blonskr 在 12 月 3 日向社区征集建议。这就是其中一份——写出来就是供人争论的。它保留了草案本身的分配方式，修正了自此让每一次转述都出错的算术，并补上了草案缺少的那条规则：任何发布者在发布前都能运行的赏金规模测试。',
+        propIntro1: 'TapeSwarm 是 Blonskr 的设计：由 AI 代理和家用 CPU 组成的集群共同解决一个困难的电路优化问题，报酬来自一份 BEM 赏金。在任何人质押 <strong>100 BEM</strong> 并自掏腰包支付 AI API 账单之前，有一个基本问题值得用数字回答：<strong>一个平均计算单元需要什么才能盈利？</strong>',
+        propIntro2: '2026 年 12 月 3 日——在进行了一次为期一天、500 个单元、总成本每小时超过 $2,000 的测试之后（包含租用的服务器，不只是 API 账单）——Blonskr 在复盘结尾表示经济规则仍是一个开放问题，并向社区求助：',
+        founderQuote: '“哦，对了，我对经济规则还没有清晰的方向——有人能给我一些建议吗？”',
+        founderCite: '——Blonskr，TapeSwarm 测试复盘，2026 年 12 月 3 日（经该帖子的独立镜像）',
+        propTitle: 'TapeSwarm 经济规则——一份社区提案',
+        propPSub: '状态：供讨论的提案。截至 2026 年 12 月 5 日，TapeSwarm 的经济规则尚未确定；以下内容都不是官方规则，TapeSwarm 也尚未向公众开放。',
+        rule1h: '一份赏金 = 100%。按 50 / 40 / 10 分配——并在各处都这样写明。',
+        rule1p: '<b>50%</b> 突破奖、<b>40%</b> 贡献份额、<b>10%</b> 平台。完成奖位于<b>突破奖 50% 之内</b>：按字面理解，最终解决者拿走该池的 10%——即<b>赏金的 5%</b>——赏金的其余 45% 在改进链上分配。草案还应消除歧义：另一种理解（整份赏金的 10 个百分点）在第 02 节有脚注说明，只有创始人能确定指的是哪一种。每一份指南、教程和界面都应准确印出这三个数字。KuCoin 广为流传的指南印出的版本合计为 110%；让它与草案的三个数字保持一致，能让每个数字都易于核对——也易于信任。',
+        rule2h: '份额池是工资；突破是奖金。',
+        rule2p: '40% 必须严格按<b>有效贡献</b>分配——经验证的提交和纪录改进——绝不按原始申领次数或在线时长。模拟器说明了原因：对一个平均单元来说，份额池是可预期的收入，而在默认建模的 API 成本下（每次试算 $0.044——Claude Sonnet 5.5，按 10,000 个 token 的假设），赏金的规模必须让这个池子承担得起它的分量。一个能让诚实单元接近盈亏平衡的份额池，才是让运行单元对每个人都值得的原因——而不只是对追逐突破的人。',
+        rule3h: '随每份赏金一同发布盈亏平衡测试。',
+        rule3p: '在问题开放之前，将赏金与其假设的集群规模、以及按当前成本计算的盈亏平衡赏金一同发布。示例（按模拟器的默认值：设计节奏为每个单元每小时 10 次试算，按已公布的 Claude Sonnet 5.5 费率、10,000 个 token 的假设，每次试算 $0.044，每天 24 小时，一个问题 7 天，500 个单元，BEM 按 12 月 5 日快照 $6.50）：按预期计，一个平均单元在赏金至少达到 <span class="big" id="workedBE">—</span> 时实现盈亏平衡——若仅靠份额池，则为 <span class="big" id="workedBEShare">—</span>。以这把尺子衡量，文章中 100 BEM 的示例最好理解为对机制的说明——按此测试确定规模的真实赏金，才是让参与变得划算的关键。发布者——从官方池（预计是第一个发布者）开始——可以用这个测试来确定赏金规模，而不是拍脑袋的整数。',
+        rule4h: '保持赏金锁定、时间开放。',
+        rule4p: '将文章中的两项保护保留为硬性规则：发布者<b>不能撤回</b>已发布的赏金，并且<b>没有截止期限</b>——工作会持续到找到最优解为止。参与者是拿真金白银的 API 费用对着这份赏金投入的；这两条规则正是让这种投入变得合理的原因。',
+        rule5h: '质押只是一把钥匙，不是投资。',
+        rule5p: '让质押保持为<b>仅用于资格</b>：100 BEM 开启一个槽位，本身不产生任何收益；所有收益都来自经验证的工作。在质押开放之前，公布质押合约的地址及其升级权限（据报告为一个 3/5 多签），让每个人都能事先核查两者，放心质押。',
+        rule6h: '保持成本公开——创始人已经这样做了。',
+        rule6p: '创始人已经公布了他的成本——每小时超过 $2,000 的总测试账单（服务器和 API 支出合计）正是这份提案得以写成的原因。保持这一惯例：每次大型测试都应报告单元数、提交数、验证率和总支出，这样上面的盈亏平衡计算任何人都能重算，包括那些正在决定是否质押的人。',
+        openH2: '接下来——尚未解决的问题',
+        oq1: '<b>公开客户端是下一个里程碑。</b>截至 12 月 5 日，TapeSwarm 还是一份草案加上一次由创始人运行的封闭测试。发布日期尚待到来；一旦发布，官方链接将来自 Blonskr。',
+        oq2: '<b>从一个运营者到成千上万。</b>12 月 3 日的测试在 Blonskr 自己的 20 多台云服务器和 12 个 API 密钥上运行了 500 个单元。令人期待的下一步，是看同样的经济模型在成千上万名独立参与者身上如何运作——每个人都有自己的模型和配置。',
+        oq3: '<b>账本锚定，有待成文。</b>KuCoin 的指南描述了每分钟记录在 X Layer 上的账本指纹；合约地址和浏览器链接预计会随公开材料一同发布。',
+        oq4: '<b>更多值得期待的机制。</b>KuCoin 的指南中出现了一个积分系统和一条“份额池每天释放 5%”的规则；草案本身的文字将确认它们的最终形态。',
+        oq5: '<b>验证按设计在服务器端进行。</b>哈希链账本让每个结果都可事后核查，服务器实时判定有效性——这是一个社区讨论可以持续塑造的设计选择。',
+        dangerNote: '<b>只认官方来源：</b>tapeswarm.com 是一个<b>无关的交易产品</b>——它不是 TapeOut 的 TapeSwarm。官方 TapeSwarm 客户端尚未发布，因此在 Blonskr 公布官方链接之前，任何自称“TapeSwarm 客户端下载”的东西都不是它。代币也是如此：<b>不存在 TapeSwarm 代币</b>——DEX Screener 上列出的一个“TapeSwarm”代币与 TapeOut 无关，本页也从不显示它的价格。',
+        faqH2: '常见问题',
+        faqSub: '简短的答案，用通俗的语言。这里的一切都遵循与本页其余部分相同的标注来源和日期——研究截至 2026 年 12 月 5 日。',
+        faq1q: '什么是 TapeSwarm？',
+        faq1a: '这是 Blonskr 的设计：由 AI 代理和家用 CPU 组成的集群共同解决一个困难的电路优化问题，报酬来自问题发布者发布的 BEM 赏金。截至 2026 年 12 月 5 日，它是<b>一份草案设计加上一次由创始人运行的封闭测试</b>——还没有公开客户端，也没有加入的途径。',
+        faq2q: '这个计算器回答什么问题？',
+        faq2a: '一个问题：<b>如果你按草案提出的规则运行一个计算单元，每天需要什么才能盈利？</b>你设定赏金、集群规模、AI 模型成本和节奏；它返回预期每日收益区间和盈亏平衡赏金——即平均单元开始盈利的赏金规模。',
+        faq3q: '这些数字从哪里来？',
+        faq3a: '来自每个输入项下方标注的来源：Blonskr 2026 年 11 月 30 日的文章和草案规范、他 2026 年 12 月 3 日的测试复盘（500 个单元、40,603 次申领、35.2% 验证正确）、Claude、DeepSeek 和 Kimi 模型系列的已公布 API 价格表，以及 BEM/OKB 价格——页面加载时从 CoinGecko 实时获取，获取失败时使用 2026 年 12 月 5 日快照（BEM $6.50、OKB $73.50）。完整列表见第 08 节。',
+        faq4q: '奖励分配是最终确定的吗？',
+        faq4a: '<b>不是。</b>50 / 40 / 10 分配（突破奖 / 贡献份额 / 平台）是一个<b>草案设计——经济规则尚未确定</b>。Blonskr 本人在 12 月 3 日的复盘中这样说过，并向社区征集建议；第 05 节的提案是其中一个回答，不是官方规则。',
+        faq5q: '使用这个需要钱包或登录吗？',
+        faq5a: '<b>不需要。</b>计算器完全在本页运行。没有钱包连接，没有账户，也不需要安装任何东西——打开页面，拖动滑块即可。',
+        faq6q: '运行一个单元要花多少钱？',
+        faq6a: '按草案设计有三项：每个单元槽位一份 <b>100 BEM 质押</b>（按 12 月 5 日快照 $6.50 约为 $650——锁定的资金，退出时在等待 7 天并扣除 1% 费用后可退还）、一次性的 <b>0.1 OKB 槽位激活</b>（按 OKB $73.50 约为 $7.35），以及你<b>自己的 AI API 账单</b>——你的单元提交的每次试算都要按你所选模型的收费付费，按 12 月 5 日汇编的已公布费率，每次试算 $0.0022 到 $0.110。质押开启槽位；所有奖励都来自经验证的工作。',
+        faq7q: '怎样才能让默认设置盈利？',
+        faq7a: '两个杠杆，都在你手中。按有据可查的默认值，一个单元以设计节奏（每小时 10 次试算、24 小时）按默认的 Claude Sonnet 5.5 费率，每天在 API 调用上花费约 <b>$10.56</b>，而它在一份由 500 个竞争单元瓜分的 100 BEM 赏金中的预期份额每天只值约 <b>$0.17</b>。将赏金提高到约 <b>6,318 BEM</b>，平均单元即可实现盈亏平衡——或者用更便宜的模型或更精简的 token 预算把成本降下来，盈亏平衡赏金也会随之下降。这个差距正是创始人提出的那个开放问题——而本页的存在，就是为了让任何人都能算一算，帮助回答它。',
+        srcH2: '来源',
+        srcSub: '基于 2026 年 12 月 5 日的一次深度研究构建。Blonskr 的原始帖子已通过独立的全文转载和镜像核实（确切的帖子 ID 未能找回）。',
+        src1: 'Blonskr，《TapeSwarm: let 10,000 AI agents solve one problem at the same time》（文章，2026 年 11 月 30 日）和《TapeSwarm distributed intelligent-agent collaboration cluster (draft)》（规范草案，2026 年 11 月 30 日）——全文经 xzhishu 和 SoPilot 转载。',
+        src2: 'Blonskr，2026 年 12 月 3 日测试复盘及更新——全文经 <a href="https://nitter.mie.foundation/btc1668899" target="_blank" rel="noopener">btc1668899 简报镜像</a>、<a href="https://nitter.gq/Man58Aha" target="_blank" rel="noopener">Man58Aha 镜像</a> 和 <a href="https://tapeout.link/news" target="_blank" rel="noopener">tapeout.link/news</a>。',
+        src3: 'KuCoin，《TapeOut has made another move! The design of TapeSwarm is truly impressive》——<a href="https://www.kucoin.com/news/insight/X/6b0d07f9fe5fdf0007d5fe0c" target="_blank" rel="noopener">kucoin.com</a>（参与流程说明和 6 分钟试算估计；其奖励分配按原文合计为 110%——见第 02 节）。',
+        src4: 'BetaBriefing，《The Arena — Monday, November 30, 2026》——<a href="https://betabriefing.ai/channels/the-arena/briefings/2026-11-30/" target="_blank" rel="noopener">betabriefing.ai</a>。',
+        src5: '2026 年 12 月 2–5 日的 BEM 价格（$8.28 / $7.58 / $7.12 / $6.50）和 OKB $73.50（12 月 5 日快照）：来自 12 月 5 日研究中汇编的生态每日报告。本页每次加载时都会尝试从 CoinGecko 获取实时价格（BEM、OKB），并以 12 月 5 日快照作为回退。',
+        src6: 'LLM API 价格：DeepSeek、Kimi 和 Claude 模型系列的已公布按 token 费率表，按 10,000 个 token 换算为每次试算的成本，汇编于 2026 年 12 月 5 日的研究。',
+        foot1: 'TapeSwarm Economics Simulator——一个独立的社区工具和提案，不是 TapeOut 的官方产品。标为“估计”的数字来自所引用的测试数据推导，并非实测。这里的任何内容都不构成财务建议。TapeSwarm 尚未向公众开放——这个工具的存在，是为了让经济模型在它开放时已经准备就绪。',
+        foot2: '本页所示的奖励分配和所有其他规则，截至 2026 年 12 月 5 日都是<strong>草案设计——经济规则尚未确定</strong>。每个数字的来源都列在上方的第 08 节。',
+        footCredit: '由 <a href="https://x.com/Zexo_hype" target="_blank" rel="noopener">@Zexo_hype</a> 构建',
+        dockSimF: '模拟器',
+        dockSimS: '模拟',
+        dockHowF: '运作方式',
+        dockHowS: '运作',
+        dockSplitF: '分配方式',
+        dockSplitS: '分配',
+        dockTestF: '证据',
+        dockTestS: '证据',
+        dockPriceF: '价格',
+        dockPriceS: '价格',
+        dockPropF: '提案',
+        dockPropS: '提案',
+        dockFaqF: 'FAQ',
+        dockFaqS: 'FAQ',
+        dockSrcF: '来源',
+        dockSrcS: '来源'
+      };
+      var ZH_ARIA = {
+        ariaSwarmPresets: '集群规模预设',
+        ariaTrialsPresets: '吞吐量预设',
+        dockAria: '章节导航',
+        chartAria: 'BEM 价格从 2026 年 12 月 2 日的 $8.28 跌至 12 月 3 日的 $7.58、12 月 4 日的 $7.12 和 12 月 5 日的 $6.50'
+      };
+    </script>
+
+    <script>
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+
+        // ---- language state (English is the base; zh strings live in the ZH dict above) ----
+        var LANG = "en";
+        try { var savedLang = localStorage.getItem("ts-lang"); if (savedLang === "zh" || savedLang === "en") LANG = savedLang; } catch (e) {}
+        function fill(t, m) { return t.replace(/\{(\w+)\}/g, function (_, k) { return m[k]; }); }
+        var STR = {
+          en: {
+            perDay: " / day",
+            setup: "",
+            neg: "{setup} comes out about {amt} per day below break-even at a {bounty} bounty — {amt30} over 30 days. The break-even bounty and the jackpot case below show exactly what it takes to come out ahead.",
+            pos: "{setup} earns about {amt} per day in expectation — {amt30} over 30 days — at a {bounty} bounty. The range below runs from the steady share pool to the jackpot case.",
+            atPrice: "at current price",
+            apiSmall: "{n} trials/day at {c} each",
+            earnSmall: "{usd} expected, per {d}-day problem",
+            chanceSmall: "1 in {n} per problem, equal units assumed",
+            stakeSmall: "{usd} locked + {okb} OKB activation (≈ {act} at {price} OKB)",
+            okbSnap: "Dec 5 snapshot",
+            okbLive: "live, CoinGecko",
+            activation: "= {usd} per slot, one-time, at {price} OKB",
+            bemPending: "Price as of the <b>Dec 5, 2026 snapshot</b> — checking for a live price…",
+            okbPending: "OKB as of the <b>Dec 5, 2026 snapshot</b> ($73.50) — checking for a live price…",
+            bemLive: "Live BEM price from CoinGecko: <b>{p}</b>, as of <b>{when}</b>",
+            bemLiveApplied: " — applied above. Dec 5 snapshot was $6.50.",
+            bemLiveKept: " — kept your edited price above.",
+            bemFail: "Live price unavailable — showing <b>Dec 5 snapshot</b> (BEM $6.50).",
+            okbLiveT: "Live OKB price from CoinGecko, as of <b>{when}</b> — the activation figures use it.",
+            okbFail: "Live price unavailable — showing <b>Dec 5 snapshot</b> (OKB $73.50)."
+          },
+          zh: {
+            perDay: " / 天",
+            setup: "运行 {u} 个单元、与 {n} 个竞争单元同场竞争的平均配置",
+            neg: "{setup}在 {bounty} 的赏金下，每天约低于盈亏平衡线 {amt}——30 天共 {amt30}。下方的盈亏平衡赏金和大奖情形确切显示了需要什么才能胜出。",
+            pos: "{setup}在 {bounty} 的赏金下，预期每天约赚 {amt}——30 天共 {amt30}。下方区间从稳定的份额池一直到大奖情形。",
+            atPrice: "按当前价格",
+            apiSmall: "每天 {n} 次试算，每次 {c}",
+            earnSmall: "预期 {usd}，按每个问题 {d} 天计",
+            chanceSmall: "每个问题 {n} 次中 1 次，假设各单元相同",
+            stakeSmall: "锁定 {usd} + {okb} OKB 激活（按 OKB {price} 计 ≈ {act}）",
+            okbSnap: "12 月 5 日快照",
+            okbLive: "实时，来自 CoinGecko",
+            activation: "= 每个槽位 {usd}，一次性，按 OKB {price} 计",
+            bemPending: "价格截至 <b>2026 年 12 月 5 日快照</b>——正在查询实时价格…",
+            okbPending: "OKB 截至 <b>2026 年 12 月 5 日快照</b>（$73.50）——正在查询实时价格…",
+            bemLive: "来自 CoinGecko 的 BEM 实时价格：<b>{p}</b>，截至 <b>{when}</b>",
+            bemLiveApplied: "——已应用到上方。12 月 5 日快照为 $6.50。",
+            bemLiveKept: "——已保留你在上方编辑的价格。",
+            bemFail: "无法获取实时价格——显示 <b>12 月 5 日快照</b>（BEM $6.50）。",
+            okbLiveT: "来自 CoinGecko 的 OKB 实时价格，截至 <b>{when}</b>——激活数字使用该价格。",
+            okbFail: "无法获取实时价格——显示 <b>12 月 5 日快照</b>（OKB $73.50）。"
+          }
+        };
+
+        var state = {
+          unitsYou: 1,
+          bounty: 100,
+          units: 500,
+          trials: 10,
+          cost: 0.044,
+          tokens: 10000,
+          hours: 24,
+          days: 7,
+          price: 6.50,
+          okb: 73.50
+        };
+        var okbIsLive = false;
+
+        function fmtUSD(v, digits) {
+          var d = (digits === undefined) ? 2 : digits;
+          var sign = v < 0 ? "−$" : "$";
+          return sign + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+        }
+        function fmtSignedUSD(v) {
+          if (Math.abs(v) < 0.005) return "$0.00" + STR[LANG].perDay;
+          return (v < 0 ? "−$" : "+$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + STR[LANG].perDay;
+        }
+        function fmtCost(v) {
+          return "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+        }
+        function fmtBEM(v) {
+          var frac = (Math.abs(v) < 10 && v % 1 !== 0);
+          return v.toLocaleString("en-US", frac
+            ? { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+            : { maximumFractionDigits: 0 }) + " BEM";
+        }
+
+        function compute(s) {
+          var k = s.unitsYou, B = s.bounty, N = Math.max(1, s.units);
+          var trialsPerDay = s.trials * s.hours;
+          var dailyCost = trialsPerDay * s.cost * k;
+          var sharePerProblem = 0.40 * B * k / N;            // BEM
+          var expectedPerProblem = 0.90 * B * k / N;         // BEM (share + breakthrough EV)
+          var winPerProblem = 0.50 * B + 0.40 * B * k / N;   // BEM (breakthrough + own share slices)
+          var pnlLow = sharePerProblem * s.price / s.days - dailyCost;
+          var pnlMid = expectedPerProblem * s.price / s.days - dailyCost;
+          var pnlHigh = winPerProblem * s.price / s.days - dailyCost;
+          var beExpected = dailyCost * N * s.days / (0.90 * s.price * k);
+          var beShare = dailyCost * N * s.days / (0.40 * s.price * k);
+          return {
+            trialsPerDay: trialsPerDay, dailyCost: dailyCost,
+            sharePerProblem: sharePerProblem, expectedPerProblem: expectedPerProblem,
+            pnlLow: pnlLow, pnlMid: pnlMid, pnlHigh: pnlHigh,
+            beExpected: beExpected, beShare: beShare,
+            stakeBEM: 100 * k, stakeUSD: 100 * k * s.price,
+            chance: k / N
+          };
+        }
+
+        function setBar(el, v, scale) {
+          var pct = scale > 0 ? Math.min(50, Math.abs(v) / scale * 50) : 0;
+          el.className = "bar " + (v < 0 ? "neg" : "pos");
+          if (v < 0) { el.style.left = (50 - pct) + "%"; el.style.width = pct + "%"; }
+          else { el.style.left = "50%"; el.style.width = pct + "%"; }
+        }
+
+        function render() {
+          var r = compute(state);
+          var s = state;
+
+          // verdict
+          var big = $("verdictBig");
+          big.textContent = fmtSignedUSD(r.pnlMid);
+          big.className = "vbig " + (r.pnlMid < 0 ? "neg" : "pos");
+          var T = STR[LANG];
+          var nUnits = Math.round(s.units).toLocaleString("en-US");
+          var setup = LANG === "zh"
+            ? fill(T.setup, { u: s.unitsYou, n: nUnits })
+            : "An average setup running " + s.unitsYou + (s.unitsYou === 1 ? " unit" : " units") + " against " + nUnits + " competing units";
+          $("verdictSub").textContent = fill(r.pnlMid < 0 ? T.neg : T.pos, {
+            setup: setup, amt: fmtUSD(Math.abs(r.pnlMid)),
+            amt30: fmtUSD(Math.abs(r.pnlMid * 30)), bounty: fmtBEM(s.bounty)
+          });
+
+          // range
+          $("pnlLow").textContent = fmtSignedUSD(r.pnlLow);
+          $("pnlMid").textContent = fmtSignedUSD(r.pnlMid);
+          $("pnlHigh").textContent = fmtSignedUSD(r.pnlHigh);
+          var scale = Math.max(Math.abs(r.pnlLow), Math.abs(r.pnlMid), Math.abs(r.pnlHigh), 0.01);
+          setBar($("barLow"), r.pnlLow, scale);
+          setBar($("barMid"), r.pnlMid, scale);
+          setBar($("barHigh"), r.pnlHigh, scale);
+
+          // kv rows
+          $("beExpected").innerHTML = fmtBEM(r.beExpected) + "<small>" + fmtUSD(r.beExpected * s.price, 0) + " " + T.atPrice + "</small>";
+          $("beShare").innerHTML = fmtBEM(r.beShare) + "<small>" + fmtUSD(r.beShare * s.price, 0) + " " + T.atPrice + "</small>";
+          $("apiSpend").innerHTML = fmtUSD(r.dailyCost) + T.perDay + "<small>" + fill(T.apiSmall, { n: Math.round(r.trialsPerDay * s.unitsYou).toLocaleString("en-US"), c: fmtCost(s.cost) }) + "</small>";
+          $("earnProblem").innerHTML = fmtBEM(r.expectedPerProblem) + "<small>" + fill(T.earnSmall, { usd: fmtUSD(r.expectedPerProblem * s.price), d: s.days }) + "</small>";
+          $("chance").innerHTML = (r.chance * 100).toLocaleString("en-US", { maximumFractionDigits: 2 }) + "%<small>" + fill(T.chanceSmall, { n: Math.round(1 / r.chance).toLocaleString("en-US") }) + "</small>";
+          $("stakeOut").innerHTML = fmtBEM(r.stakeBEM) + "<small>" + fill(T.stakeSmall, { usd: fmtUSD(r.stakeUSD, 0), okb: (0.1 * s.unitsYou).toFixed(1), act: fmtUSD(0.1 * s.unitsYou * s.okb), price: fmtUSD(s.okb) }) + "</small>";
+          $("okbFact").innerHTML = fmtUSD(s.okb) + "<small>" + (okbIsLive ? T.okbLive : T.okbSnap) + "</small>";
+          $("activationFact").textContent = fill(T.activation, { usd: fmtUSD(0.1 * s.okb), price: fmtUSD(s.okb) });
+
+          // split amounts follow bounty
+          $("splitA").textContent = fmtBEM(0.50 * s.bounty);
+          $("splitB").textContent = fmtBEM(0.40 * s.bounty);
+          $("splitC").textContent = fmtBEM(0.10 * s.bounty);
+          $("splitCompletion").textContent = fmtBEM(0.05 * s.bounty);
+        }
+
+        // Worked example for the proposal — fixed Dec-3-measured scenario
+        function renderWorked() {
+          var scen = { unitsYou: 1, bounty: 100, units: 500, trials: 10, cost: 0.044, hours: 24, days: 7, price: 6.50 };
+          var r = compute(scen);
+          var a = $("workedBE"), b = $("workedBEShare");
+          if (a) a.textContent = "≈ " + fmtBEM(r.beExpected);
+          if (b) b.textContent = "≈ " + fmtBEM(r.beShare);
+        }
+        renderWorked();
+
+        // ---- input binding ----
+        function bind(key, rangeId, numId, parse) {
+          var range = $(rangeId), num = $(numId);
+          function fromRange() { state[key] = parse(range.value); num.value = range.value; clearChips(key); render(); }
+          function fromNum() {
+            var v = parse(num.value);
+            if (isNaN(v)) return;
+            state[key] = v;
+            if (v >= parse(range.min) && v <= parse(range.max)) range.value = v;
+            clearChips(key); render();
+          }
+          range.addEventListener("input", fromRange);
+          num.addEventListener("input", fromNum);
+          num.addEventListener("change", fromNum);
+        }
+        var pf = function (v) { return parseFloat(v); };
+        var pi = function (v) { return parseInt(v, 10); };
+        bind("unitsYou", "unitsYouRange", "unitsYouNum", pi);
+        bind("bounty", "bountyRange", "bountyNum", pf);
+        bind("units", "unitsRange", "unitsNum", pf);
+        bind("trials", "trialsRange", "trialsNum", pf);
+        bind("cost", "costRange", "costNum", pf);
+        bind("hours", "hoursRange", "hoursNum", pf);
+        bind("days", "daysRange", "daysNum", pf);
+        bind("price", "priceRange", "priceNum", pf);
+        bind("tokens", "tokensRange", "tokensNum", pi);
+
+        // ---- model selector + token budget drive the per-trial cost ----
+        function syncCostFromModel() {
+          var rate = parseFloat($("modelSel").value);
+          if (isNaN(rate)) return;
+          state.cost = Math.round(rate * state.tokens / 10000 * 10000) / 10000;
+          $("costRange").value = state.cost;
+          $("costNum").value = state.cost;
+          render();
+        }
+        $("modelSel").addEventListener("change", syncCostFromModel);
+        $("tokensRange").addEventListener("input", syncCostFromModel);
+        $("tokensNum").addEventListener("input", syncCostFromModel);
+        $("tokensNum").addEventListener("change", syncCostFromModel);
+
+        // ---- preset chips ----
+        function clearChips(key) {
+          var attr = key === "units" ? "data-units" : key === "trials" ? "data-trials" : null;
+          if (!attr) return;
+          var chips = document.querySelectorAll("[" + attr + "]");
+          for (var i = 0; i < chips.length; i++) {
+            var match = Math.abs(parseFloat(chips[i].getAttribute(attr)) - state[key]) < 0.001;
+            chips[i].setAttribute("aria-pressed", match ? "true" : "false");
+          }
+        }
+        function wireChips(attr, key, rangeId, numId) {
+          var chips = document.querySelectorAll("[" + attr + "]");
+          for (var i = 0; i < chips.length; i++) {
+            chips[i].addEventListener("click", function () {
+              var v = parseFloat(this.getAttribute(attr));
+              state[key] = v;
+              $(rangeId).value = v; $(numId).value = v;
+              clearChips(key); render();
+            });
+          }
+        }
+        wireChips("data-units", "units", "unitsRange", "unitsNum");
+        wireChips("data-trials", "trials", "trialsRange", "trialsNum");
+
+        // ---- price status lines (re-rendered on language switch) ----
+        var bemState = { mode: "pending" }, okbState = { mode: "pending" };
+        function fmtWhen(ts) {
+          return new Date(ts).toLocaleString(LANG === "zh" ? "zh-CN" : "en-US", { dateStyle: "medium", timeStyle: "short" });
+        }
+        function renderPriceStatus() {
+          var T = STR[LANG];
+          if (bemState.mode === "live") {
+            $("priceStatus").innerHTML = fill(T.bemLive, { p: fmtUSD(bemState.price), when: fmtWhen(bemState.ts) }) + (priceEdited ? T.bemLiveKept : T.bemLiveApplied);
+          } else if (bemState.mode === "fail") {
+            $("priceStatus").innerHTML = T.bemFail;
+          } else {
+            $("priceStatus").innerHTML = T.bemPending;
+          }
+          if (okbState.mode === "live") {
+            $("okbStatus").innerHTML = fill(T.okbLiveT, { when: fmtWhen(okbState.ts) });
+          } else if (okbState.mode === "fail") {
+            $("okbStatus").innerHTML = T.okbFail;
+          } else {
+            $("okbStatus").innerHTML = T.okbPending;
+          }
+        }
+
+        // ---- live prices: progressive enhancement only ----
+        // On load, try CoinGecko (no key) for BEM (bem-2) and OKB. Any failure —
+        // offline, blocked, empty or malformed response — leaves the Dec 5
+        // snapshot defaults (BEM $6.50, OKB $73.50) untouched and says so.
+        var priceEdited = false;
+        $("priceRange").addEventListener("input", function () { priceEdited = true; });
+        $("priceNum").addEventListener("input", function () { priceEdited = true; });
+        function priceFail() {
+          bemState = { mode: "fail" }; okbState = { mode: "fail" };
+          renderPriceStatus();
+        }
+        try {
+          var cgUrl = "https://api.coingecko.com/api/v3/simple/price?ids=bem-2,okb&vs_currencies=usd";
+          var cgCtrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+          var cgTimer = cgCtrl ? setTimeout(function () { cgCtrl.abort(); }, 8000) : null;
+          fetch(cgUrl, cgCtrl ? { signal: cgCtrl.signal } : undefined).then(function (res) {
+            if (!res.ok) throw new Error("http " + res.status);
+            return res.json();
+          }).then(function (data) {
+            if (cgTimer) clearTimeout(cgTimer);
+            var bem = data && data["bem-2"] && data["bem-2"].usd;
+            var okb = data && data.okb && data.okb.usd;
+            var ts = Date.now();
+            var gotAny = false;
+            if (typeof okb === "number" && okb > 0) {
+              state.okb = okb;
+              okbIsLive = true;
+              gotAny = true;
+              okbState = { mode: "live", ts: ts }; renderPriceStatus();
+            } else {
+              okbState = { mode: "fail" }; renderPriceStatus();
+            }
+            if (typeof bem === "number" && bem > 0) {
+              gotAny = true;
+              if (!priceEdited) {
+                state.price = Math.round(bem * 100) / 100;
+                $("priceRange").value = state.price;
+                $("priceNum").value = state.price;
+              }
+              bemState = { mode: "live", price: bem, ts: ts }; renderPriceStatus();
+            } else {
+              bemState = { mode: "fail" }; renderPriceStatus();
+            }
+            if (gotAny) render();
+          }).catch(function () {
+            if (cgTimer) clearTimeout(cgTimer);
+            priceFail();
+          });
+        } catch (e) {
+          priceFail();
+        }
+
+        // ---- language switching ----
+        var EN_ORIG = {}, EN_ARIA = {};
+        function applyLang(lang, skipSave) {
+          LANG = lang;
+          document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+          var els = document.querySelectorAll("[data-i18n]");
+          for (var i = 0; i < els.length; i++) {
+            var k = els[i].getAttribute("data-i18n");
+            if (!(k in EN_ORIG)) EN_ORIG[k] = els[i].innerHTML;
+            els[i].innerHTML = lang === "zh" && ZH[k] ? ZH[k] : EN_ORIG[k];
+          }
+          var aels = document.querySelectorAll("[data-i18n-aria]");
+          for (var j = 0; j < aels.length; j++) {
+            var ak = aels[j].getAttribute("data-i18n-aria");
+            if (!(ak in EN_ARIA)) EN_ARIA[ak] = aels[j].getAttribute("aria-label");
+            aels[j].setAttribute("aria-label", lang === "zh" && ZH_ARIA[ak] ? ZH_ARIA[ak] : EN_ARIA[ak]);
+          }
+          $("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+          $("langZh").setAttribute("aria-pressed", lang === "zh" ? "true" : "false");
+          if (!skipSave) { try { localStorage.setItem("ts-lang", lang); } catch (e) {} }
+          renderPriceStatus();
+          renderWorked();
+          render();
+        }
+        $("langEn").addEventListener("click", function () { applyLang("en"); });
+        $("langZh").addEventListener("click", function () { applyLang("zh"); });
+
+        applyLang(LANG, true);
+      })();
+    </script>
+
+    <!-- ================= BOTTOM DOCK NAV ================= -->
+    <nav class="dock" data-i18n-aria="dockAria" aria-label="Sections">
+      <a href="#simulator" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8"/><path d="M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h.01M16 19h.01"/></svg><span class="dl-f" data-i18n="dockSimF">Simulator</span><span class="dl-s" data-i18n="dockSimS">Sim</span></a>
+      <a href="#how"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg><span class="dl-f" data-i18n="dockHowF">How it works</span><span class="dl-s" data-i18n="dockHowS">How</span></a>
+      <a href="#split"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span class="dl-f" data-i18n="dockSplitF">The split</span><span class="dl-s" data-i18n="dockSplitS">Split</span></a>
+      <a href="#test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v6.34L4.562 18.1A2 2 0 0 0 6.343 21h11.314a2 2 0 0 0 1.781-2.9L14 8.34V2"/><path d="M8.5 2h7"/><path d="M7 16h10"/></svg><span class="dl-f" data-i18n="dockTestF">Evidence</span><span class="dl-s" data-i18n="dockTestS">Proof</span></a>
+      <a href="#price"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m7 14 4-4 3 3 5-6"/></svg><span class="dl-f" data-i18n="dockPriceF">Price</span><span class="dl-s" data-i18n="dockPriceS">Price</span></a>
+      <a href="#proposal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg><span class="dl-f" data-i18n="dockPropF">Proposal</span><span class="dl-s" data-i18n="dockPropS">Plan</span></a>
+      <a href="#faq"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span class="dl-f" data-i18n="dockFaqF">FAQ</span><span class="dl-s" data-i18n="dockFaqS">FAQ</span></a>
+      <a href="#sources"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg><span class="dl-f" data-i18n="dockSrcF">Sources</span><span class="dl-s" data-i18n="dockSrcS">Sources</span></a>
+    </nav>
+
+    <script>
+      // Scroll-spy: highlight the dock item for the section in view.
+      (function () {
+        var links = document.querySelectorAll(".dock a");
+        var byId = {};
+        for (var i = 0; i < links.length; i++) {
+          byId[links[i].getAttribute("href").slice(1)] = links[i];
+        }
+        function setActive(id) {
+          for (var j = 0; j < links.length; j++) links[j].classList.remove("active");
+          if (byId[id]) byId[id].classList.add("active");
+        }
+        if ("IntersectionObserver" in window) {
+          var obs = new IntersectionObserver(function (entries) {
+            for (var k = 0; k < entries.length; k++) {
+              if (entries[k].isIntersecting) setActive(entries[k].target.id);
+            }
+          }, { rootMargin: "-25% 0px -65% 0px" });
+          var ids = ["simulator", "how", "split", "test", "price", "proposal", "faq", "sources"];
+          for (var m = 0; m < ids.length; m++) {
+            var el = document.getElementById(ids[m]);
+            if (el) obs.observe(el);
+          }
+        }
+        // In-page navigation: intercept every fragment link (dock icons, the
+        // brand link, any in-page anchor) and glide to the section with one
+        // hand-driven animation, updating the hash with replaceState. No
+        // history entry is ever created, so one press of Back always leaves
+        // the page, however many sections were visited. Deep links still
+        // work: a URL opened with #section lands on that section natively
+        // at load.
+        //
+        // Why not target.scrollIntoView()? It hands the scroll to the
+        // browser's own smooth-scroll machinery, which (a) also tries to
+        // scroll every scrollable ancestor — in the embedded shell that is
+        // a second scroller whose motion fights this page's — and (b) can
+        // be re-triggered or re-targeted by the fragment update that
+        // follows it, so the page bounces up and down instead of gliding
+        // once and stopping. Here a single requestAnimationFrame loop is
+        // the only thing that moves the page: it eases from the current
+        // position to one fixed destination, lands exactly on it, and
+        // nothing runs afterwards that could move the page again. A wheel,
+        // touch or key press cancels the glide instantly, and a second
+        // dock click simply retargets it from wherever the page is.
+        var rootEl = document.documentElement;
+        var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var HEADER_OFFSET = 68; // matches section[id] scroll-margin-top
+        var glide = null; // { raf, onCancel } while an animation is running
+        function stopGlide() {
+          if (!glide) return;
+          cancelAnimationFrame(glide.raf);
+          window.removeEventListener("wheel", glide.onCancel);
+          window.removeEventListener("touchstart", glide.onCancel);
+          window.removeEventListener("keydown", glide.onCancel);
+          glide = null;
+          rootEl.style.scrollBehavior = "";
+        }
+        function glideTo(dest) {
+          stopGlide();
+          var start = window.pageYOffset;
+          var dist = dest - start;
+          if (reduceMotion || Math.abs(dist) < 2) {
+            window.scrollTo(0, dest);
+            return;
+          }
+          var duration = Math.min(850, Math.max(260, Math.abs(dist) * 0.32));
+          var t0 = null;
+          // The stylesheet sets scroll-behavior: smooth; left in place it
+          // would make the browser animate every per-frame scrollTo as
+          // well, and the two animations fight — the visible up/down
+          // bounce. Pin it to auto for the duration of the glide.
+          rootEl.style.scrollBehavior = "auto";
+          var state = { raf: 0, onCancel: null };
+          state.onCancel = function () { if (glide === state) stopGlide(); };
+          glide = state;
+          window.addEventListener("wheel", state.onCancel, { passive: true });
+          window.addEventListener("touchstart", state.onCancel, { passive: true });
+          window.addEventListener("keydown", state.onCancel);
+          function frame(ts) {
+            if (glide !== state) return;
+            if (t0 === null) t0 = ts;
+            var p = Math.min(1, (ts - t0) / duration);
+            var eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+            window.scrollTo(0, Math.round(start + dist * eased));
+            if (p < 1) {
+              state.raf = requestAnimationFrame(frame);
+            } else {
+              window.scrollTo(0, dest);
+              stopGlide();
+            }
+          }
+          state.raf = requestAnimationFrame(frame);
+        }
+        var fragLinks = document.querySelectorAll('a[href^="#"]');
+        for (var n = 0; n < fragLinks.length; n++) {
+          fragLinks[n].addEventListener("click", function (e) {
+            var id = this.getAttribute("href").slice(1);
+            var target = id && document.getElementById(id);
+            if (!target) return;
+            e.preventDefault();
+            setActive(id);
+            try { history.replaceState(null, "", "#" + id); } catch (err) {}
+            // Destination read after the hash update, from the target's
+            // live position: its top resting HEADER_OFFSET px below the
+            // viewport top (just under the sticky header), clamped so the
+            // last sections land at the document's maximum scroll.
+            var dest = window.pageYOffset + target.getBoundingClientRect().top - HEADER_OFFSET;
+            var maxScroll = rootEl.scrollHeight - window.innerHeight;
+            if (dest < 0) dest = 0;
+            if (dest > maxScroll) dest = maxScroll;
+            glideTo(dest);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
