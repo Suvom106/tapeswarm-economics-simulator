@@ -412,7 +412,7 @@
           <span class="status-chip" data-i18n="chipStatus">Status: <b>draft + closed test</b></span>
           <span class="status-chip" data-i18n="chipClient">Public client: <b>none yet</b></span>
           <span class="status-chip" data-i18n="chipRules">Economic rules: <b>undecided</b></span>
-          <span class="status-chip" data-i18n="chipResearch">Research current to: <b>Dec 5, 2026</b></span>
+          <span class="status-chip" data-i18n="chipResearch">Last checked: <b>Dec 5, 2026</b></span>
         </div>
         <p style="margin-top:14px;" data-i18n="heroIntro">This page answers in two parts: a <strong>simulator</strong> that runs the numbers for one unit under the draft's proposed rules, and a <strong>one-page proposal</strong> for the economic rules themselves — proposing to fix the split at 50 / 40 / 10. The detail — the split, the Dec 3 test evidence, the price chart, and the sources — is below the calculator.</p>
       </div>
@@ -422,7 +422,7 @@
         <div class="sec-head"><span class="sec-num">01</span><h2 data-i18n="simH2">The simulator</h2></div>
         <p class="sec-sub" data-i18n="simSub">Set the numbers as you believe them, and the verdict updates live. Defaults are anchored to what is actually documented: the essay's 100 BEM worked-example bounty, the Dec 3 test's 500 units, the design's 10-trials/hour pace, published Claude Sonnet 5.5 pricing ($0.044 per trial at a 10,000-token assumption), and BEM's Dec 5 snapshot price of $6.50 — refreshed live on load when CoinGecko answers.</p>
 
-        <div class="prov-note" data-i18n="provNote"><b>Provisional defaults — read this first:</b> TapeSwarm's economics are undecided, so <b>no pre-filled number on this page is a verified rate</b>. Each default comes from the Dec 5, 2026 research pass and is labelled with its source in the hint under the field; anything that is an assumption says so. BEM and OKB prices are fetched live from CoinGecko when the page loads and fall back to the Dec 5 snapshot (BEM $6.50, OKB $73.50) if the fetch fails. Where the evidence is a range — Dec 3 throughput is one — the range is what gets printed, and the input is yours to set: the verdict follows your numbers, not ours.</div>
+        <div class="prov-note" data-i18n="provNote"><b>Provisional defaults — read this first:</b> TapeSwarm's economics are undecided, so <b>no pre-filled number on this page is a verified rate</b>. Each default comes from what was public by Dec 5, 2026, and is labelled with its source in the hint under the field; anything that is an assumption says so. BEM and OKB prices are fetched live from CoinGecko when the page loads and fall back to the Dec 5 snapshot (BEM $6.50, OKB $73.50) if the fetch fails. Where the evidence is a range — Dec 3 throughput is one — the range is what gets printed, and the input is yours to set: the verdict follows your numbers, not ours.</div>
 
         <div class="sim-grid">
           <!-- inputs -->
@@ -489,7 +489,7 @@
                 <option value="0.088">Claude Opus 5.5 — $0.088</option>
                 <option value="0.110">Claude Opus 5 — $0.110</option>
               </select>
-              <p class="hint" data-i18n="fModelHint">Published per-trial prices at <b>10,000 tokens per trial</b>, compiled in the Dec 5, 2026 research pass. You pay your own API key (the draft names Claude, DeepSeek, Kimi; also GPT, Gemini, any OpenAI-compatible API).</p>
+              <p class="hint" data-i18n="fModelHint">Published per-trial prices at <b>10,000 tokens per trial</b>, checked Dec 5, 2026. You pay your own API key (the draft names Claude, DeepSeek, Kimi; also GPT, Gemini, any OpenAI-compatible API).</p>
             </div>
 
             <div class="field">
@@ -498,7 +498,7 @@
                 <input type="range" id="tokensRange" min="1000" max="160000" step="1000" value="10000" />
                 <input type="number" id="tokensNum" min="1000" max="160000" step="1000" value="10000" />
               </div>
-              <p class="hint" data-i18n="fTokensHint"><b>Assumption — your setting, not a published figure.</b> A claim circulates that AI cost fell “from 160,000 to under 10,000 tokens per block”; Blonskr's essay contains <b>no token counts at all</b> (full text re-read for the Dec 5 research), so treat the whole scale as yours to assume. Default: 10,000. Cost per trial scales linearly with this budget.</p>
+              <p class="hint" data-i18n="fTokensHint"><b>Assumption — your setting, not a published figure.</b> A claim circulates that AI cost fell “from 160,000 to under 10,000 tokens per block”; Blonskr's essay contains <b>no token counts at all</b> (the full essay was re-read on Dec 5), so treat the whole scale as yours to assume. Default: 10,000. Cost per trial scales linearly with this budget.</p>
             </div>
 
             <div class="field">
@@ -681,7 +681,7 @@
       <!-- ================= BEM PRICE ================= -->
       <section id="price">
         <div class="sec-head"><span class="sec-num">04</span><h2 data-i18n="priceH2">Why the BEM price input matters</h2></div>
-        <p class="sec-sub" data-i18n="priceSub">Bounties are denominated in BEM, but API bills are paid in dollars — so when BEM moves, the dollar value of every bounty moves with it while costs stay fixed. BEM fell roughly 60% in the 30 days before this research, which is exactly why the price is yours to set in the simulator.</p>
+        <p class="sec-sub" data-i18n="priceSub">Bounties are denominated in BEM, but API bills are paid in dollars — so when BEM moves, the dollar value of every bounty moves with it while costs stay fixed. BEM fell roughly 60% in the 30 days before Dec 5, 2026, which is exactly why the price is yours to set in the simulator.</p>
         <div class="card chart-card">
           <svg viewBox="0 0 560 164" role="img" data-i18n-aria="chartAria" aria-label="BEM price fell from $8.28 on Dec 2 to $7.58 on Dec 3, $7.12 on Dec 4 and $6.50 on Dec 5, 2026">
             <line x1="44" y1="63" x2="544" y2="63" stroke="var(--line)" stroke-width="1" stroke-dasharray="3 4"/>
@@ -703,7 +703,7 @@
             <text x="455" y="152" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="11" fill="var(--ink-soft)" data-i18n="chartD5">Dec 5</text>
           </svg>
           <p class="chart-caption" data-i18n="chartCaption">BEM / USD, reported daily figures, Dec 2–5, 2026</p>
-          <p class="chart-note" data-i18n="chartNote">Reported daily figures: Dec 2 $8.28 · Dec 3 $7.58 · Dec 4 $7.12 · Dec 5 $6.50 — the Dec 5 figure is the snapshot the simulator defaults to. Sources: ecosystem daily reporting compiled in the Dec 5, 2026 research pass. Four reported points — not a live feed; the simulator tries a live CoinGecko price on load and falls back to this snapshot if the fetch fails.</p>
+          <p class="chart-note" data-i18n="chartNote">Reported daily figures: Dec 2 $8.28 · Dec 3 $7.58 · Dec 4 $7.12 · Dec 5 $6.50 — the Dec 5 figure is the snapshot the simulator defaults to. Sources: ecosystem daily prices, checked Dec 5, 2026. Four reported points — not a live feed; the simulator tries a live CoinGecko price on load and falls back to this snapshot if the fetch fails.</p>
         </div>
       </section>
 
@@ -773,7 +773,7 @@
       <!-- ================= FAQ ================= -->
       <section id="faq">
         <div class="sec-head"><span class="sec-num">07</span><h2 data-i18n="faqH2">Frequently asked questions</h2></div>
-        <p class="sec-sub" data-i18n="faqSub">Short answers, in plain language. Everything here follows the same labelled sources and dates as the rest of the page — research current to Dec 5, 2026.</p>
+        <p class="sec-sub" data-i18n="faqSub">Short answers, in plain language. Everything here follows the same labelled sources and dates as the rest of the page — last checked Dec 5, 2026.</p>
 
         <details class="card faq-item">
           <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq1q">What is TapeSwarm?</span></summary>
@@ -802,26 +802,26 @@
 
         <details class="card faq-item">
           <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq6q">What does it cost to run a unit?</span></summary>
-          <p class="faq-a" data-i18n="faq6a">Three things, under the draft design: a <b>100 BEM stake</b> per unit slot (≈ $650 at the Dec 5 snapshot of $6.50 — locked capital, refundable on exit after a 7-day wait and 1% fee), a one-time <b>0.1 OKB slot activation</b> (≈ $7.35 at $73.50 OKB), and your <b>own AI API bills</b> — every trial your unit submits costs whatever your chosen model charges, $0.0022 to $0.110 per trial at the published rates compiled on Dec 5. The stake opens the slot; every reward comes from verified work.</p>
+          <p class="faq-a" data-i18n="faq6a">Three things, under the draft design: a <b>100 BEM stake</b> per unit slot (≈ $650 at the Dec 5 snapshot of $6.50 — locked capital, refundable on exit after a 7-day wait and 1% fee), a one-time <b>0.1 OKB slot activation</b> (≈ $7.35 at $73.50 OKB), and your <b>own AI API bills</b> — every trial your unit submits costs whatever your chosen model charges, $0.0022 to $0.110 per trial at the published rates checked on Dec 5. The stake opens the slot; every reward comes from verified work.</p>
         </details>
 
         <details class="card faq-item">
           <summary><svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg><span data-i18n="faq7q">What would make the default profitable?</span></summary>
-          <p class="faq-a" data-i18n="faq7a">Two levers, both in your hands. At the documented defaults, one unit at the design pace (10 trials/hour, 24 hours) spends about <b>$10.56 a day</b> on API calls at the default Claude Sonnet 5.5 rate, while its expected earnings from a 100 BEM bounty split across 500 competing units is worth about <b>$0.17 a day</b>. Raise the bounty to roughly <b>6,318 BEM</b> (at the Dec 5 snapshot) and the average unit breaks even — or bring the cost side down with a cheaper model or a leaner token budget, and the break-even bounty falls with it. That gap is exactly the open question the founder asked about — and this page exists so anyone can run the numbers and help answer it.</p>
+          <p class="faq-a" data-i18n="faq7a">Two levers, both in your hands. At the documented defaults, one unit at the design pace (10 trials/hour, 24 hours) spends about <b>$10.56 a day</b> on API calls at the default Claude Sonnet 5.5 rate, while its expected earnings from a 100 BEM bounty split across 500 competing units is worth about <b>$0.17 a day</b>. Raise the bounty to roughly <b>6,318 BEM</b> (at the Dec 5 snapshot) and the average unit breaks even — or bring the cost side down with a cheaper model or a leaner token budget, and the break-even bounty falls with it. That gap is exactly the open question the founder asked about. Run the numbers yourself and help answer it.</p>
         </details>
       </section>
 
       <!-- ================= SOURCES ================= -->
       <section id="sources">
         <div class="sec-head"><span class="sec-num">08</span><h2 data-i18n="srcH2">Sources</h2></div>
-        <p class="sec-sub" data-i18n="srcSub">Built from a deep-research pass dated Dec 5, 2026. Blonskr's original posts were verified through independent full-text reprints and mirrors (exact post IDs could not be recovered).</p>
+        <p class="sec-sub" data-i18n="srcSub">Sources — checked Dec 5, 2026. Blonskr's original posts were checked against independent full-text reprints and mirrors (exact post IDs could not be recovered).</p>
         <ul class="src-list tight">
           <li data-i18n="src1">Blonskr, “TapeSwarm: let 10,000 AI agents solve one problem at the same time” (essay, Nov 30, 2026) and “TapeSwarm distributed intelligent-agent collaboration cluster (draft)” (specification, Nov 30, 2026) — full texts via xzhishu and SoPilot reprints.</li>
           <li data-i18n="src2">Blonskr, Dec 3, 2026 test recap and updates — full text via <a href="https://nitter.mie.foundation/btc1668899" target="_blank" rel="noopener">btc1668899 briefings mirror</a>, <a href="https://nitter.gq/Man58Aha" target="_blank" rel="noopener">Man58Aha mirror</a>, and <a href="https://tapeout.link/news" target="_blank" rel="noopener">tapeout.link/news</a>.</li>
           <li data-i18n="src3">KuCoin, “TapeOut has made another move! The design of TapeSwarm is truly impressive” — <a href="https://www.kucoin.com/news/insight/X/6b0d07f9fe5fdf0007d5fe0c" target="_blank" rel="noopener">kucoin.com</a> (participation walkthrough and 6-minute trial estimate; its reward split sums to 110% as printed — see section 02).</li>
           <li data-i18n="src4">BetaBriefing, “The Arena — Monday, November 30, 2026” — <a href="https://betabriefing.ai/channels/the-arena/briefings/2026-11-30/" target="_blank" rel="noopener">betabriefing.ai</a>.</li>
-          <li data-i18n="src5">BEM prices Dec 2–5, 2026 ($8.28 / $7.58 / $7.12 / $6.50) and OKB $73.50 (Dec 5 snapshot): ecosystem daily reporting compiled in the Dec 5 research pass. Live prices are attempted from CoinGecko (BEM, OKB) each time this page loads, with the Dec 5 snapshot as fallback.</li>
-          <li data-i18n="src6">LLM API prices: published per-token rate cards for the DeepSeek, Kimi and Claude model families, converted to a per-trial cost at 10,000 tokens, as compiled in the Dec 5, 2026 research pass.</li>
+          <li data-i18n="src5">BEM prices Dec 2–5, 2026 ($8.28 / $7.58 / $7.12 / $6.50) and OKB $73.50 (Dec 5 snapshot): ecosystem daily prices, checked Dec 5, 2026. Live prices are attempted from CoinGecko (BEM, OKB) each time this page loads, with the Dec 5 snapshot as fallback.</li>
+          <li data-i18n="src6">LLM API prices: published per-token rate cards for the DeepSeek, Kimi and Claude model families, converted to a per-trial cost at 10,000 tokens, as checked Dec 5, 2026.</li>
         </ul>
       </section>
 
@@ -842,11 +842,11 @@
         chipStatus: '状态：<b>草案 + 封闭测试</b>',
         chipClient: '公开客户端：<b>尚未发布</b>',
         chipRules: '经济规则：<b>尚未确定</b>',
-        chipResearch: '研究截至：<b>2026 年 12 月 5 日</b>',
+        chipResearch: '最后核对：<b>2026 年 12 月 5 日</b>',
         heroIntro: '本页分两部分作答：一个<strong>模拟器</strong>，按草案提出的规则为单个单元算账；以及一份关于经济规则本身的<strong>一页提案</strong>——提议将奖励分配定为 50 / 40 / 10。细节——分配方式、12 月 3 日的测试证据、价格图表和来源——都在计算器下方。',
         simH2: '模拟器',
         simSub: '按你认为合理的数字设定，结论会实时更新。默认值都锚定在有据可查的事实上：文章中 100 BEM 的示例赏金、12 月 3 日测试的 500 个单元、设计中的每小时 10 次试算节奏、已公布的 Claude Sonnet 5.5 定价（按每次试算 10,000 个 token 的假设为 $0.044），以及 BEM 在 12 月 5 日的快照价格 $6.50——页面加载时若 CoinGecko 有响应，会实时刷新。',
-        provNote: '<b>临时默认值——请先读这里：</b>TapeSwarm 的经济规则尚未确定，因此<b>本页任何预填数字都不是经核实的费率</b>。每个默认值都来自 2026 年 12 月 5 日的研究，并在字段下方的提示中标注了来源；凡是假设，都会明说。页面加载时，BEM 和 OKB 价格会从 CoinGecko 实时获取；若获取失败，则回退到 12 月 5 日快照（BEM $6.50、OKB $73.50）。证据是区间的场合——12 月 3 日的吞吐量就是——页面印出的就是区间，输入由你设定：结论跟着你的数字走，而不是我们的。',
+        provNote: '<b>临时默认值——请先读这里：</b>TapeSwarm 的经济规则尚未确定，因此<b>本页任何预填数字都不是经核实的费率</b>。每个默认值都以 2026 年 12 月 5 日之前公开的信息为准，并在字段下方的提示中标注了来源；凡是假设，都会明说。页面加载时，BEM 和 OKB 价格会从 CoinGecko 实时获取；若获取失败，则回退到 12 月 5 日快照（BEM $6.50、OKB $73.50）。证据是区间的场合——12 月 3 日的吞吐量就是——页面印出的就是区间，输入由你设定：结论跟着你的数字走，而不是我们的。',
         panelInputs: '你的假设',
         fUnitsYou: '你运行的单元数',
         fUnitsYouUnit: '每台电脑最多 5 个',
@@ -868,10 +868,10 @@
         fTrialsHint: '设计值（文章）：每 <b>约 6 分钟</b>完成一次完整试算 = 10 次/小时。12 月 3 日实测：500 个单元共 40,603 次申领，但复盘从未明确测试窗口的确切时长，因此实测速率是一个<b>区间——每个单元每小时 3.4 到 6.8 次</b>（按 24 小时与 12 小时窗口分别计算）——从来不是单一的“实际”数字。这些申领中，<b>35.2%</b> 最终通过验证（40,603 次中的 14,275 次）。',
         fModel: 'AI 模型',
         fModelUnit: '每次试算成本（按 1 万 token）',
-        fModelHint: '按<b>每次试算 10,000 个 token</b> 计算的已公布单次价格，汇编于 2026 年 12 月 5 日的研究。你使用自己的 API 密钥付费（草案点名 Claude、DeepSeek、Kimi；也包括 GPT、Gemini 以及任何兼容 OpenAI 的 API）。',
+        fModelHint: '按<b>每次试算 10,000 个 token</b> 计算的已公布单次价格，2026 年 12 月 5 日核对。你使用自己的 API 密钥付费（草案点名 Claude、DeepSeek、Kimi；也包括 GPT、Gemini 以及任何兼容 OpenAI 的 API）。',
         fTokens: '每次试算的 token 预算',
         fTokensUnit: 'token——假设值',
-        fTokensHint: '<b>假设——这是你的设定，不是已公布的数字。</b>有一种说法称 AI 成本“从每个区块 160,000 个 token 降到不足 10,000 个”；但 Blonskr 的文章中<b>根本没有任何 token 数字</b>（12 月 5 日研究时已重读全文），因此整个量表都应视为由你假设。默认：10,000。每次试算的成本随该预算线性变化。',
+        fTokensHint: '<b>假设——这是你的设定，不是已公布的数字。</b>有一种说法称 AI 成本“从每个区块 160,000 个 token 降到不足 10,000 个”；但 Blonskr 的文章中<b>根本没有任何 token 数字</b>（12 月 5 日已重读全文），因此整个量表都应视为由你假设。默认：10,000。每次试算的成本随该预算线性变化。',
         fCost: '每次试算的 API 成本',
         fCostUnit: '美元',
         fCostHint: '由上方的模型和 token 预算得出（费率 × 预算 ÷ 10,000）——默认 <b>$0.044</b>（Claude Sonnet 5.5，按 1 万 token）。输入你自己的数字即可覆盖。注意：12 月 3 日测试的每小时 &gt;$2,000 是<b>包含 20 多台云服务器的总支出</b>，不是纯 API 费率，因此不用于推导此数字。',
@@ -951,13 +951,13 @@
         check3: '<b>分配核对：</b>正如草案本身的文字所规定，一旦将完成奖计入突破份额之内，草案的奖励分配正好合计 100%——50 + 40 + 10。',
         check4: '<b>更正核对：</b>KuCoin 的指南将同样的分配印为 50 + 10 + 40 + 10 = <b>110%</b>——超过了一份赏金所能容纳的量。草案本身的 100% 理解才是能算得通的，模拟器和提案用的都是它。',
         priceH2: '为什么 BEM 价格输入很重要',
-        priceSub: '赏金以 BEM 计价，但 API 账单以美元支付——因此当 BEM 波动时，每份赏金的美元价值随之变动，而成本保持不变。在本次研究之前的 30 天里，BEM 下跌了约 60%，这正是模拟器中价格由你设定的原因。',
+        priceSub: '赏金以 BEM 计价，但 API 账单以美元支付——因此当 BEM 波动时，每份赏金的美元价值随之变动，而成本保持不变。在 12 月 5 日之前的 30 天里，BEM 下跌了约 60%，这正是模拟器中价格由你设定的原因。',
         chartD2: '12月2日',
         chartD3: '12月3日',
         chartD4: '12月4日',
         chartD5: '12月5日',
         chartCaption: 'BEM / 美元，每日报告数据，2026 年 12 月 2–5 日',
-        chartNote: '每日报告数据：12 月 2 日 $8.28 · 12 月 3 日 $7.58 · 12 月 4 日 $7.12 · 12 月 5 日 $6.50——12 月 5 日的数字是模拟器默认使用的快照。来源：2026 年 12 月 5 日研究中汇编的生态每日报告。四个报告数据点——不是实时数据源；模拟器在加载时会尝试获取 CoinGecko 的实时价格，获取失败则回退到此快照。',
+        chartNote: '每日报告数据：12 月 2 日 $8.28 · 12 月 3 日 $7.58 · 12 月 4 日 $7.12 · 12 月 5 日 $6.50——12 月 5 日的数字是模拟器默认使用的快照。来源：2026 年 12 月 5 日核对的生态每日价格。四个报告数据点——不是实时数据源；模拟器在加载时会尝试获取 CoinGecko 的实时价格，获取失败则回退到此快照。',
         propH2: '一份关于经济规则的提案',
         propSub: 'Blonskr 在 12 月 3 日向社区征集建议。这就是其中一份——写出来就是供人争论的。它保留了草案本身的分配方式，修正了自此让每一次转述都出错的算术，并补上了草案缺少的那条规则：任何发布者在发布前都能运行的赏金规模测试。',
         propIntro1: 'TapeSwarm 是 Blonskr 的设计：由 AI 代理和家用 CPU 组成的集群共同解决一个困难的电路优化问题，报酬来自一份 BEM 赏金。在任何人质押 <strong>100 BEM</strong> 并自掏腰包支付 AI API 账单之前，有一个基本问题值得用数字回答：<strong>一个平均计算单元需要什么才能盈利？</strong>',
@@ -986,7 +986,7 @@
         oq5: '<b>验证按设计在服务器端进行。</b>哈希链账本让每个结果都可事后核查，服务器实时判定有效性——这是一个社区讨论可以持续塑造的设计选择。',
         dangerNote: '<b>只认官方来源：</b>tapeswarm.com 是一个<b>无关的交易产品</b>——它不是 TapeOut 的 TapeSwarm。官方 TapeSwarm 客户端尚未发布，因此在 Blonskr 公布官方链接之前，任何自称“TapeSwarm 客户端下载”的东西都不是它。代币也是如此：<b>不存在 TapeSwarm 代币</b>——DEX Screener 上列出的一个“TapeSwarm”代币与 TapeOut 无关，本页也从不显示它的价格。',
         faqH2: '常见问题',
-        faqSub: '简短的答案，用通俗的语言。这里的一切都遵循与本页其余部分相同的标注来源和日期——研究截至 2026 年 12 月 5 日。',
+        faqSub: '简短的答案，用通俗的语言。这里的一切都遵循与本页其余部分相同的标注来源和日期——最后核对：2026 年 12 月 5 日。',
         faq1q: '什么是 TapeSwarm？',
         faq1a: '这是 Blonskr 的设计：由 AI 代理和家用 CPU 组成的集群共同解决一个困难的电路优化问题，报酬来自问题发布者发布的 BEM 赏金。截至 2026 年 12 月 5 日，它是<b>一份草案设计加上一次由创始人运行的封闭测试</b>——还没有公开客户端，也没有加入的途径。',
         faq2q: '这个计算器回答什么问题？',
@@ -998,17 +998,17 @@
         faq5q: '使用这个需要钱包或登录吗？',
         faq5a: '<b>不需要。</b>计算器完全在本页运行。没有钱包连接，没有账户，也不需要安装任何东西——打开页面，拖动滑块即可。',
         faq6q: '运行一个单元要花多少钱？',
-        faq6a: '按草案设计有三项：每个单元槽位一份 <b>100 BEM 质押</b>（按 12 月 5 日快照 $6.50 约为 $650——锁定的资金，退出时在等待 7 天并扣除 1% 费用后可退还）、一次性的 <b>0.1 OKB 槽位激活</b>（按 OKB $73.50 约为 $7.35），以及你<b>自己的 AI API 账单</b>——你的单元提交的每次试算都要按你所选模型的收费付费，按 12 月 5 日汇编的已公布费率，每次试算 $0.0022 到 $0.110。质押开启槽位；所有奖励都来自经验证的工作。',
+        faq6a: '按草案设计有三项：每个单元槽位一份 <b>100 BEM 质押</b>（按 12 月 5 日快照 $6.50 约为 $650——锁定的资金，退出时在等待 7 天并扣除 1% 费用后可退还）、一次性的 <b>0.1 OKB 槽位激活</b>（按 OKB $73.50 约为 $7.35），以及你<b>自己的 AI API 账单</b>——你的单元提交的每次试算都要按你所选模型的收费付费，按 12 月 5 日核对的已公布费率，每次试算 $0.0022 到 $0.110。质押开启槽位；所有奖励都来自经验证的工作。',
         faq7q: '怎样才能让默认设置盈利？',
-        faq7a: '两个杠杆，都在你手中。按有据可查的默认值，一个单元以设计节奏（每小时 10 次试算、24 小时）按默认的 Claude Sonnet 5.5 费率，每天在 API 调用上花费约 <b>$10.56</b>，而它在一份由 500 个竞争单元瓜分的 100 BEM 赏金中的预期收益每天只值约 <b>$0.17</b>。将赏金提高到约 <b>6,318 BEM</b>（按 12 月 5 日快照），平均单元即可实现盈亏平衡——或者用更便宜的模型或更精简的 token 预算把成本降下来，盈亏平衡赏金也会随之下降。这个差距正是创始人提出的那个开放问题——而本页的存在，就是为了让任何人都能算一算，帮助回答它。',
+        faq7a: '两个杠杆，都在你手中。按有据可查的默认值，一个单元以设计节奏（每小时 10 次试算、24 小时）按默认的 Claude Sonnet 5.5 费率，每天在 API 调用上花费约 <b>$10.56</b>，而它在一份由 500 个竞争单元瓜分的 100 BEM 赏金中的预期收益每天只值约 <b>$0.17</b>。将赏金提高到约 <b>6,318 BEM</b>（按 12 月 5 日快照），平均单元即可实现盈亏平衡——或者用更便宜的模型或更精简的 token 预算把成本降下来，盈亏平衡赏金也会随之下降。这个差距正是创始人提出的那个开放问题。自己算一算，帮助回答它。',
         srcH2: '来源',
-        srcSub: '基于 2026 年 12 月 5 日的一次深度研究构建。Blonskr 的原始帖子已通过独立的全文转载和镜像核实（确切的帖子 ID 未能找回）。',
+        srcSub: '来源——2026 年 12 月 5 日核对：Blonskr 的原始帖子已对照独立的全文转载和镜像核对（确切的帖子 ID 未能找回）。',
         src1: 'Blonskr，《TapeSwarm: let 10,000 AI agents solve one problem at the same time》（文章，2026 年 11 月 30 日）和《TapeSwarm distributed intelligent-agent collaboration cluster (draft)》（规范草案，2026 年 11 月 30 日）——全文经 xzhishu 和 SoPilot 转载。',
         src2: 'Blonskr，2026 年 12 月 3 日测试复盘及更新——全文经 <a href="https://nitter.mie.foundation/btc1668899" target="_blank" rel="noopener">btc1668899 简报镜像</a>、<a href="https://nitter.gq/Man58Aha" target="_blank" rel="noopener">Man58Aha 镜像</a> 和 <a href="https://tapeout.link/news" target="_blank" rel="noopener">tapeout.link/news</a>。',
         src3: 'KuCoin，《TapeOut has made another move! The design of TapeSwarm is truly impressive》——<a href="https://www.kucoin.com/news/insight/X/6b0d07f9fe5fdf0007d5fe0c" target="_blank" rel="noopener">kucoin.com</a>（参与流程说明和 6 分钟试算估计；其奖励分配按原文合计为 110%——见第 02 节）。',
         src4: 'BetaBriefing，《The Arena — Monday, November 30, 2026》——<a href="https://betabriefing.ai/channels/the-arena/briefings/2026-11-30/" target="_blank" rel="noopener">betabriefing.ai</a>。',
-        src5: '2026 年 12 月 2–5 日的 BEM 价格（$8.28 / $7.58 / $7.12 / $6.50）和 OKB $73.50（12 月 5 日快照）：来自 12 月 5 日研究中汇编的生态每日报告。本页每次加载时都会尝试从 CoinGecko 获取实时价格（BEM、OKB），并以 12 月 5 日快照作为回退。',
-        src6: 'LLM API 价格：DeepSeek、Kimi 和 Claude 模型系列的已公布按 token 费率表，按 10,000 个 token 换算为每次试算的成本，汇编于 2026 年 12 月 5 日的研究。',
+        src5: '2026 年 12 月 2–5 日的 BEM 价格（$8.28 / $7.58 / $7.12 / $6.50）和 OKB $73.50（12 月 5 日快照）：来自 12 月 5 日核对的生态每日价格。本页每次加载时都会尝试从 CoinGecko 获取实时价格（BEM、OKB），并以 12 月 5 日快照作为回退。',
+        src6: 'LLM API 价格：DeepSeek、Kimi 和 Claude 模型系列的已公布按 token 费率表，按 10,000 个 token 换算为每次试算的成本，2026 年 12 月 5 日核对。',
         foot1: 'TapeSwarm Economics Simulator——一个独立的社区工具和提案，不是 TapeOut 的官方产品。标为“估计”的数字来自所引用的测试数据推导，并非实测。这里的任何内容都不构成财务建议。TapeSwarm 尚未向公众开放——这个工具的存在，是为了让经济模型在它开放时已经准备就绪。',
         foot2: '本页所示的奖励分配和所有其他规则，截至 2026 年 12 月 5 日都是<strong>草案设计——经济规则尚未确定</strong>。每个数字的来源都列在上方的第 08 节。',
         footCredit: '由 <a href="https://x.com/Zexo_hype" target="_blank" rel="noopener">@Zexo_hype</a> 构建 · <a href="https://github.com/Suvom106/tapeswarm-economics-simulator" target="_blank" rel="noopener">GitHub 仓库</a>',
