@@ -1,26 +1,54 @@
 # TapeSwarm Economics Simulator
 
-Does running a TapeSwarm compute unit earn or lose money? This page answers the founder's open question with numbers — a calculator plus a one-page economics proposal.
+**Does running a TapeSwarm compute unit earn or lose money? A calculator, plus a one-page proposal for how the economics should work.**
 
-**Live demo:** https://suvom106.github.io/tapeswarm-economics-simulator/
+> **Try it live:** https://suvom106.github.io/tapeswarm-economics-simulator/
+> *(No wallet, no sign-in — open it and calculate. It works offline too, the Dec 5 snapshot is baked in.)*
 
-## What it does
+---
 
-- **Calculator** — set the bounty, swarm size, trial pace, API cost, hours and days; the verdict updates live: daily cost, expected earnings, daily P&L and the break-even bounty.
-- **The split** — 50% breakthrough / 40% share / 10% platform, checked against Blonskr's Nov 30 essay.
-- **The test evidence** — the Dec 3 closed test: 500 units, 40,603 claims, 14,275 verified (35.2%).
-- **The proposal** — three rules to make bounties pay: size them from the break-even test, pay the share pool by valid contribution, publish the bounty with the swarm size it assumes.
-- **Live prices** — BEM and OKB fetched from CoinGecko on load, with a Dec 5, 2026 snapshot fallback.
+## Why I built this
 
-## Defaults
+On Dec 3, Blonskr posted that he doesn't have a clear direction on TapeSwarm's economic rules yet, and asked if anyone has suggestions. I went looking for an answer with numbers — how much does one compute unit actually cost to run, what does it earn back, and what bounty size would make it pay?
 
-1 unit · 100 BEM bounty · 500 competing units · 10 trials/hour · $0.044/trial (Claude Sonnet 5.5 @ 10,000 tokens) · 24 h/day · 7 days · BEM $6.50
+There was no calculator anywhere. So I built one.
 
-→ daily cost $10.56 · P&L −$10.49 share-only / −$10.39 expected / +$35.94 jackpot · break-even 6,318 BEM expected ($41,067) / 14,215 BEM share-only ($92,400).
+The numbers come from two places: Blonskr's Nov 30 essay (the 100 BEM worked example, the 50/40/10 split, the 100 BEM stake) and the Dec 3 closed test (500 units, 40,603 claims, 14,275 verified). API prices are the published rate cards for Claude, DeepSeek and Kimi. BEM and OKB prices load live from CoinGecko, and if that fails the page falls back to the Dec 5 snapshot.
 
-## No wallet, no sign-in
+## What it tells you
 
-Pure frontend. Open `index.html` or the live link and calculate. No chain interaction, no keys, nothing to install.
+Set the bounty, the swarm size, the trial pace, the API cost, the hours and the days — the verdict updates live:
+
+- **Daily cost** — what the trials cost you in API calls
+- **Expected earnings** — your share of the bounty, and the jackpot if your unit makes the breakthrough
+- **Daily P&L** — share-only, expected, and jackpot
+- **Break-even bounty** — the bounty size at which an average unit stops losing money
+
+At the defaults (1 unit, 100 BEM bounty, 500 competing units, 10 trials an hour, $0.044 a trial, BEM at $6.50), one unit loses about **$10.39 a day**, and the break-even bounty is **6,318 BEM**.
+
+## The proposal
+
+The calculator is only half of it. The other half is a one-page proposal, three rules:
+
+1. **Size bounties from the break-even test** — publish the bounty together with the swarm size it assumes, instead of round numbers.
+2. **Pay the share pool by valid contribution** — verified submissions and record improvements, never raw claim counts or uptime.
+3. **Publish the bounty before the problem opens** — so everyone can run the numbers before staking 100 BEM.
+
+The full reasoning is on the page, in section 06.
+
+## Use it
+
+Just open the live link. Everything runs in the browser — no install, no keys, nothing to sign.
+
+If you want to run it yourself, download `index.html` and open it. That is the whole site, one file.
+
+English and Chinese — switch in the header.
+
+## Contributing
+
+This is open for anyone to improve. Found a wrong number? A better default? A missing source? Fork the repo, make the change, and send a pull request. If a figure on the page is wrong, open an issue with the source and I will fix it.
+
+One small rule: every number on the page needs a source and a date. No made-up figures.
 
 ## Sources
 
@@ -29,8 +57,10 @@ Pure frontend. Open `index.html` or the live link and calculate. No chain intera
 - Published API price lists for the Claude, DeepSeek and Kimi model families
 - BEM / OKB market prices (CoinGecko)
 
-## Language
+The economics are still draft design — undecided. Nothing here is financial advice.
 
-English / 中文 — toggle in the header.
+## License
+
+MIT — do what you want with it, just keep the license file. See [LICENSE](LICENSE).
 
 Built by [@Zexo_hype](https://x.com/Zexo_hype)
