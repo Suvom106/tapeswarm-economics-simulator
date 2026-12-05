@@ -28,11 +28,14 @@ At the defaults (1 unit, 100 BEM bounty, 500 competing units, 10 trials an hour,
 
 ## The proposal
 
-The calculator is only half of it. The other half is a one-page proposal, three rules:
+The calculator is only half of it. The other half is a one-page proposal, six rules:
 
 1. **Size bounties from the break-even test** — publish the bounty together with the swarm size it assumes, instead of round numbers.
 2. **Pay the share pool by valid contribution** — verified submissions and record improvements, never raw claim counts or uptime.
 3. **Publish the bounty before the problem opens** — so everyone can run the numbers before staking 100 BEM.
+4. **Keep the bounty locked and the clock open** — the publisher cannot withdraw a posted bounty, and there is no deadline.
+5. **Stake stays a key, not an investment** — 100 BEM opens a slot and earns nothing by itself; all yield comes from verified work.
+6. **Keep the costs public** — every large test reports units, submissions, verification rate and total spend, so anyone can re-run the math.
 
 The full reasoning is on the page, in section 05.
 
